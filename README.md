@@ -11,7 +11,7 @@ A Flutter prototype of [Bizloc](https://bizlocapp.com): an app that analyzes pot
 ![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart)
 ![Platforms](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-13A89E)
-![Deploy](https://github.com/mobinatoorani/bizloc-demo/actions/workflows/deploy.yml/badge.svg)
+[![Deploy](https://github.com/mobinatoorani/bizloc-demo/actions/workflows/deploy.yml/badge.svg)](https://github.com/mobinatoorani/bizloc-demo/actions/workflows/deploy.yml)
 
 </div>
 
@@ -113,7 +113,26 @@ flutter run -d chrome          # or an iOS/Android device
 flutter test                   # unit + widget tests
 ```
 
-No API keys required.
+No API keys required. Map tiles come from OpenStreetMap.
+
+## Tests
+
+```bash
+flutter analyze
+flutter test --coverage        # 100+ unit and widget tests
+```
+
+- **Domain:** each factor's range and monotonicity, weights summing to 1, the zoning gate, weight overrides changing the ranking, survival equal to the baseline at a score of 60 and rising with the score.
+- **Data:** the seeded generator is deterministic (locked values) and returns the expected counts.
+- **Application:** changing a weight re-ranks without re-fetching; filters, compare and form state.
+- **Widgets:** the full flow (city picker → business → analyze → recommended locations → detail with all 8 factors), the weight slider re-ordering the list, compare, loading / error + retry / empty states, phone vs. desktop layout, dark mode, and accessibility guidelines (tap targets, labels, contrast).
+- Domain-layer line coverage is about 97%; CI fails below 80%.
+
+## Implementation notes
+
+- Built on Flutter stable 3.50 with Material from `package:material_ui`. Third-party packages still import the in-SDK Material, so the app wraps them in `MaterialUiCompatibilityBridge` (a migration aid, marked with a scoped lint ignore).
+- `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2 does not compile against 8.4 yet.
+- Search criteria live in the URL (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every results, detail and compare page can be shared or refreshed.
 
 ## Deploy
 
@@ -141,7 +160,6 @@ Every push to `main` runs analysis and tests, builds Flutter web, and publishes 
 **Mobina Tooranisama**: Computer science background with a focus on object-oriented design and algorithms. I build quickly with modern AI-assisted workflows and care about clean, testable code.
 
 - GitHub: [@mobinatoorani](https://github.com/mobinatoorani)
-- Email: YOUR_EMAIL
 
 ---
 

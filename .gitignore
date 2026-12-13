@@ -51,3 +51,6 @@ app.*.map.json
 *:Zone.Identifier
 # Coverage output
 coverage/
+
+# Local browser automation output
+.playwright-mcp/

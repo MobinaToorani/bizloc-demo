@@ -6,6 +6,6 @@ void main() {
   testWidgets('app boots to the search screen', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: BizlocApp()));
     await tester.pumpAndSettle();
-    expect(find.text('SearchScreen'), findsOneWidget);
+    expect(find.text('Analyze locations'), findsOneWidget);
   });
 }

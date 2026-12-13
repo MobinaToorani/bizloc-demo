@@ -26,6 +26,15 @@ class SpaceAndRentFactor extends ScoreFactor {
   @override
   String get label => 'Space & rent';
 
+  /// Positive wording when the score helps (>= 60), negative otherwise, so
+  /// survival drivers read naturally ("Rent fits budget +3 pts").
+  static String _summary(double score, double ratio, double shortfall) {
+    if (score >= 60) return 'Rent fits budget';
+    if (ratio > 1) return 'High rent';
+    if (shortfall > 0) return 'Space too small';
+    return 'Tight budget';
+  }
+
   @override
   FactorScore evaluate(LocationMetrics m, BusinessProfile p, ScoringContext c) {
     final budget = math.max(c.monthlyBudget, 1.0);
@@ -60,9 +69,7 @@ class SpaceAndRentFactor extends ScoreFactor {
           '\$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft/yr is about '
           '${Fmt.dollars(rent)}/mo, ${(ratio * 100).round()}% of your budget'
           '${shortfall > 0 ? ', and smaller than you need' : ''}.',
-      summary: ratio > 1
-          ? 'High rent'
-          : (shortfall > 0 ? 'Space too small' : 'Rent fits budget'),
+      summary: _summary(score, ratio, shortfall),
       warning: warnings.isEmpty ? null : warnings.join(' '),
     );
   }

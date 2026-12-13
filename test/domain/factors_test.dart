@@ -302,7 +302,12 @@ void main() {
       expect(small.score, lessThan(fits.score));
       expect(small.score, closeTo(100 - 150 * 0.2, 1e-9));
       expect(small.warning, contains('too small'));
-      expect(small.summary, 'Space too small');
+      final tiny = f.evaluate(
+        testMetrics(availableSqFt: 900, rentPerSqFtYear: 10),
+        profile,
+        testContext,
+      );
+      expect(tiny.summary, 'Space too small');
     });
   });
 

@@ -29,7 +29,7 @@ class SafetyFactor extends ScoreFactor {
     return FactorScore(
       score: score,
       explanation: 'Crime index $crime/100, $reading.',
-      summary: score >= 55 ? 'Safe area' : 'Higher crime',
+      summary: score >= 60 ? 'Safe area' : 'Higher crime',
     );
   }
 }

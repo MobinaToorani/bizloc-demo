@@ -41,7 +41,7 @@ class CompetitorQualityFactor extends ScoreFactor {
       score: score,
       explanation: 'Nearby competitors average ${avg.toStringAsFixed(1)} '
           'stars: $reading.',
-      summary: score >= 50 ? 'Weak incumbents' : 'Strong incumbents',
+      summary: score >= 60 ? 'Weak incumbents' : 'Strong incumbents',
     );
   }
 }

@@ -30,9 +30,13 @@ class TopPicksPanel extends StatelessWidget {
             children: [
               Icon(Icons.auto_awesome, color: scheme.tertiary, size: 20),
               const SizedBox(width: 8),
-              Text(
-                'Recommended locations',
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              Flexible(
+                child: Text(
+                  'Recommended locations',
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ],
           ),

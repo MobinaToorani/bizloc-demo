@@ -87,12 +87,14 @@ class SampleDataBadge extends StatelessWidget {
             color: scheme.onTertiaryContainer,
           ),
           const SizedBox(width: 4),
-          Text(
-            compact ? 'Sample data' : 'Sample data for demonstration',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: scheme.onTertiaryContainer,
+          Flexible(
+            child: Text(
+              compact ? 'Sample data' : 'Sample data for demonstration',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: scheme.onTertiaryContainer,
+              ),
             ),
           ),
         ],

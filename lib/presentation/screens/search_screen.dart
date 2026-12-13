@@ -360,6 +360,10 @@ class _CityPicker extends StatelessWidget {
       enableFilter: true,
       requestFocusOnTap: true,
       leadingIcon: const Icon(Icons.location_city_outlined),
+      trailingIcon: const Icon(
+        Icons.arrow_drop_down,
+        semanticLabel: 'Show cities',
+      ),
       hintText: 'Search a city',
       menuHeight: 320,
       onSelected: (city) {
@@ -599,8 +603,13 @@ class _SliderRow extends StatelessWidget {
           children: [
             Icon(icon, size: 20),
             const SizedBox(width: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),

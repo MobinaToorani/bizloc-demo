@@ -6,6 +6,10 @@ abstract final class BizlocColors {
   static const teal = Color(0xFF13A89E);
   static const amber = Color(0xFFF5A623);
 
+  /// Darker teal for text and filled controls on light surfaces: brand teal
+  /// is below 4.5:1 contrast there for small text.
+  static const tealOnLight = Color(0xFF0B766E);
+
   /// Dark surfaces are tinted towards the brand navy.
   static const darkSurface = Color(0xFF0A1A2C);
 
@@ -34,7 +38,7 @@ abstract final class BizlocTheme {
     final scheme = ColorScheme.fromSeed(seedColor: BizlocColors.teal).copyWith(
       primary: BizlocColors.navy,
       onPrimary: Colors.white,
-      secondary: BizlocColors.teal,
+      secondary: BizlocColors.tealOnLight,
       onSecondary: Colors.white,
       tertiary: BizlocColors.amber,
       onTertiary: BizlocColors.navy,

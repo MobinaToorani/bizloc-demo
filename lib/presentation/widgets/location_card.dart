@@ -46,8 +46,11 @@ class LocationCard extends StatelessWidget {
       selected: selected,
       label:
           'Rank $rank, ${l.neighborhood}, ${l.address}. '
-          'Score ${scored.overall.round()}, grade ${scored.grade.letter}.'
-          '${hasWarning ? ' Has warnings.' : ''}',
+          'Score ${scored.overall.round()}, grade ${scored.grade.letter}. '
+          '3-year survival ${UiFormat.percent(scored.survival.threeYear)}. '
+          '${m.competitorCount} competitors within 1 mile. '
+          'Rent ${UiFormat.money(m.monthlyRent)} per month.'
+          '${hasWarning ? ' Warning: ${scored.warnings.join(' ')}' : ''}',
       child: Material(
         color: selected
             ? scheme.secondary.withValues(alpha: 0.08)
@@ -69,88 +72,94 @@ class LocationCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    children: [
-                      ScoreRing(score: scored.overall, size: 62),
-                      const SizedBox(height: 6),
-                      Text(
-                        '#$rank',
-                        style: text.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
+                  ExcludeSemantics(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l.neighborhood,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            if (hasWarning)
-                              Tooltip(
-                                message: scored.warnings.join('\n'),
-                                child: Icon(
-                                  Icons.warning_amber_rounded,
-                                  size: 20,
-                                  color: scored.isGated
-                                      ? BizlocColors.scoreF
-                                      : BizlocColors.scoreC,
-                                  semanticLabel: 'Warning',
-                                ),
-                              ),
-                          ],
-                        ),
+                        ScoreRing(score: scored.overall, size: 62),
+                        const SizedBox(height: 6),
                         Text(
-                          '${l.address}  ·  ${m.zoning.code}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodySmall?.copyWith(
+                          '#$rank',
+                          style: text.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        _Stat(
-                          icon: Icons.groups_outlined,
-                          text:
-                              '${UiFormat.number(m.densityPerSqMi)}/sq mi'
-                              '  ·  ${UiFormat.compactMoney(m.medianIncome)} '
-                              'median income',
-                        ),
-                        _Stat(
-                          icon: Icons.storefront_outlined,
-                          text:
-                              '${m.competitorCount} competitors within 1 mi'
-                              '${avg == null ? '' : '  ·  ★ ${avg.toStringAsFixed(1)} avg'}',
-                        ),
-                        _Stat(
-                          icon: Icons.square_foot_outlined,
-                          text:
-                              '${UiFormat.number(m.availableSqFt)} sq ft'
-                              '  ·  \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
-                              '  ·  ${UiFormat.money(m.monthlyRent)}/mo',
-                        ),
-                        _Stat(
-                          icon: Icons.trending_up,
-                          text:
-                              'AI 3-yr survival '
-                              '${UiFormat.percent(scored.survival.threeYear)}'
-                              '  (avg ${UiFormat.percent(scored.survival.baselineThreeYear)})',
-                          strong: true,
-                        ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l.neighborhood,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (hasWarning)
+                                Tooltip(
+                                  message: scored.warnings.join('\n'),
+                                  child: Icon(
+                                    Icons.warning_amber_rounded,
+                                    size: 20,
+                                    color: scored.isGated
+                                        ? BizlocColors.scoreF
+                                        : BizlocColors.scoreC,
+                                    semanticLabel: 'Warning',
+                                  ),
+                                ),
+                            ],
+                          ),
+                          Text(
+                            '${l.address}  ·  ${m.zoning.code}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _Stat(
+                            icon: Icons.groups_outlined,
+                            text:
+                                '${UiFormat.number(m.densityPerSqMi)}/sq mi'
+                                '  ·  ${UiFormat.compactMoney(m.medianIncome)} '
+                                'median income',
+                          ),
+                          _Stat(
+                            icon: Icons.storefront_outlined,
+                            text:
+                                '${m.competitorCount} '
+                                '${m.competitorCount == 1 ? 'competitor' : 'competitors'}'
+                                ' within 1 mi'
+                                '${avg == null ? '' : '  ·  ★ ${avg.toStringAsFixed(1)} avg'}',
+                          ),
+                          _Stat(
+                            icon: Icons.square_foot_outlined,
+                            text:
+                                '${UiFormat.number(m.availableSqFt)} sq ft'
+                                '  ·  \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
+                                '  ·  ${UiFormat.money(m.monthlyRent)}/mo',
+                          ),
+                          _Stat(
+                            icon: Icons.trending_up,
+                            text:
+                                'AI 3-yr survival '
+                                '${UiFormat.percent(scored.survival.threeYear)}'
+                                '  (avg ${UiFormat.percent(scored.survival.baselineThreeYear)})',
+                            strong: true,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Column(

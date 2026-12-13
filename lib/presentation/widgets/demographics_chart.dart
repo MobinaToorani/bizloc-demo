@@ -23,6 +23,7 @@ class AgeMixChart extends StatelessWidget {
     ].join('; ');
 
     return Semantics(
+      container: true,
       label: 'Age chart. $summary',
       excludeSemantics: true,
       child: Column(

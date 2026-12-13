@@ -79,7 +79,7 @@ class _Hero extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
-            'Choose a city and a kind of business. Bizloc ranks real '
+            'Choose a city and a kind of business. Bizloc ranks individual '
             'addresses on eight factors and estimates how likely a new '
             'business there is to still be open in three years.',
             style: text.titleMedium?.copyWith(

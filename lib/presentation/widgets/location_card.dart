@@ -53,12 +53,12 @@ class LocationCard extends StatelessWidget {
           '${hasWarning ? ' Warning: ${scored.warnings.join(' ')}' : ''}',
       child: Material(
         color: selected
-            ? scheme.secondary.withValues(alpha: 0.08)
-            : scheme.surfaceContainerLow,
+            ? scheme.primary.withValues(alpha: 0.05)
+            : scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(BizlocRadius.card),
           side: BorderSide(
-            color: selected ? scheme.secondary : scheme.outlineVariant,
+            color: selected ? scheme.primary : scheme.outlineVariant,
             width: selected ? 2 : 1,
           ),
         ),
@@ -80,7 +80,7 @@ class LocationCard extends StatelessWidget {
                         Text(
                           '#$rank',
                           style: text.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -100,9 +100,7 @@ class LocationCard extends StatelessWidget {
                                   l.neighborhood,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: text.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: text.titleMedium,
                                 ),
                               ),
                               if (hasWarning)
@@ -120,7 +118,7 @@ class LocationCard extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            '${l.address}  ·  ${m.zoning.code}',
+                            '${l.address}, zoned ${m.zoning.code}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
@@ -131,8 +129,8 @@ class LocationCard extends StatelessWidget {
                           _Stat(
                             icon: Icons.groups_outlined,
                             text:
-                                '${UiFormat.number(m.densityPerSqMi)}/sq mi'
-                                '  ·  ${UiFormat.compactMoney(m.medianIncome)} '
+                                '${UiFormat.number(m.densityPerSqMi)} people/sq mi'
+                                ', ${UiFormat.compactMoney(m.medianIncome)} '
                                 'median income',
                           ),
                           _Stat(
@@ -141,21 +139,21 @@ class LocationCard extends StatelessWidget {
                                 '${m.competitorCount} '
                                 '${m.competitorCount == 1 ? 'competitor' : 'competitors'}'
                                 ' within 1 mi'
-                                '${avg == null ? '' : '  ·  ★ ${avg.toStringAsFixed(1)} avg'}',
+                                '${avg == null ? '' : ', rated ${avg.toStringAsFixed(1)} on avg'}',
                           ),
                           _Stat(
                             icon: Icons.square_foot_outlined,
                             text:
                                 '${UiFormat.number(m.availableSqFt)} sq ft'
-                                '  ·  \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
-                                '  ·  ${UiFormat.money(m.monthlyRent)}/mo',
+                                ', \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
+                                ', ${UiFormat.money(m.monthlyRent)}/mo',
                           ),
                           _Stat(
                             icon: Icons.trending_up,
                             text:
-                                'AI 3-yr survival '
+                                '3-yr survival '
                                 '${UiFormat.percent(scored.survival.threeYear)}'
-                                '  (avg ${UiFormat.percent(scored.survival.baselineThreeYear)})',
+                                ' (typical ${UiFormat.percent(scored.survival.baselineThreeYear)})',
                             strong: true,
                           ),
                         ],

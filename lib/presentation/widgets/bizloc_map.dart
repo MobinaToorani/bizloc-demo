@@ -285,7 +285,7 @@ class _ScorePin extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(BizlocRadius.chip),
             border: Border.all(
               color: selected ? BizlocColors.amber : Colors.white,
               width: selected ? 3 : 2,
@@ -348,6 +348,7 @@ class _ClusterBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label:
           '$count locations, best score ${bestScore.round()}, '
@@ -356,15 +357,15 @@ class _ClusterBubble extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: BizlocColors.navy,
+          color: scheme.inverseSurface,
           shape: BoxShape.circle,
           border: Border.all(color: BizlocColors.forScore(bestScore), width: 4),
           boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
         ),
         child: Text(
           '$count',
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: scheme.onInverseSurface,
             fontWeight: FontWeight.w800,
           ),
         ),

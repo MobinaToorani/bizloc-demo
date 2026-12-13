@@ -64,7 +64,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
           icon: Icons.cloud_off,
           isError: true,
           title: 'Could not load locations',
-          message: 'Please try again.',
+          message: 'Scoring stopped before it finished.',
           actionLabel: 'Retry',
           onAction: () => ref.invalidate(resultsProvider(criteria)),
         ),
@@ -101,10 +101,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                       : AppRoutes.results(criteria),
                 ),
               ),
-        title: const Text(
-          'Compare locations',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
+        title: const Text('Compare locations'),
         actions: const [ThemeToggleButton(), SizedBox(width: 4)],
       ),
       body: SingleChildScrollView(
@@ -138,16 +135,22 @@ class _CompareView extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final text = Theme.of(context).textTheme;
 
-    final radar = Card(
+    final rule = BoxDecoration(
+      border: Border(
+        top: BorderSide(
+          color: Theme.of(context).colorScheme.onSurface,
+          width: 2,
+        ),
+      ),
+    );
+    final radar = DecoratedBox(
+      decoration: rule,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(top: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Factor profile',
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text('Factor profile', style: text.titleLarge),
             Text(
               'Each axis is a factor score from 0 to 100.',
               style: text.bodySmall,
@@ -182,9 +185,10 @@ class _CompareView extends ConsumerWidget {
       ),
     );
 
-    final table = Card(
+    final table = DecoratedBox(
+      decoration: rule,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(top: 16),
         child: _CompareTable(
           data: data,
           locations: locations,
@@ -218,23 +222,23 @@ class _CompareView extends ConsumerWidget {
       children: [
         Text(
           '${data.business.name} in ${data.city.displayName}',
-          style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: text.headlineMedium,
         ),
-        const SizedBox(height: 12),
-        headers,
         const SizedBox(height: 16),
+        headers,
+        const SizedBox(height: 32),
         if (wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(flex: 4, child: radar),
-              const SizedBox(width: 16),
+              const SizedBox(width: 40),
               Expanded(flex: 6, child: table),
             ],
           )
         else ...[
           radar,
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           table,
         ],
       ],
@@ -287,7 +291,7 @@ class _LocationHeader extends StatelessWidget {
                   scored.location.neighborhood,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: text.titleMedium,
                 ),
                 Text(
                   scored.location.address,
@@ -346,7 +350,7 @@ class _CompareTable extends StatelessWidget {
     final rows = <_Row>[
       _Row('Location score', of((l) => l.overall), score, higherIsBetter: true),
       _Row(
-        'AI 3-yr survival',
+        '3-yr survival',
         of((l) => l.survival.threeYear),
         UiFormat.percent,
         higherIsBetter: true,
@@ -399,7 +403,7 @@ class _CompareTable extends StatelessWidget {
         s,
         textAlign: header ? TextAlign.start : TextAlign.end,
         style: TextStyle(
-          fontWeight: best || header ? FontWeight.w800 : FontWeight.w500,
+          fontWeight: best || header ? FontWeight.w700 : FontWeight.w400,
           color: best ? BizlocColors.scoreA : null,
         ),
       ),
@@ -408,10 +412,7 @@ class _CompareTable extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Side by side',
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
+        Text('Side by side', style: text.titleLarge),
         Text('Best value in each row is highlighted.', style: text.bodySmall),
         const SizedBox(height: 8),
         Table(

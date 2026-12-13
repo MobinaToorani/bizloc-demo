@@ -1,5 +1,5 @@
 name: bizloc_demo
-description: "Bizloc Demo: location intelligence for new businesses (Flutter, sample data)."
+description: "Bizloc demo: scores places to open a business (Flutter, sample data)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -63,14 +63,14 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: Inter
+    - family: Overpass
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/Overpass-Regular.ttf
+        - asset: assets/fonts/Overpass-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/Overpass-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/Overpass-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Inter-ExtraBold.ttf
+        - asset: assets/fonts/Overpass-ExtraBold.ttf
           weight: 800

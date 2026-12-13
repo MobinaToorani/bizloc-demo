@@ -105,8 +105,8 @@ class _FactorTile extends StatelessWidget {
               SizedBox(
                 width: 128,
                 child: Text(
-                  '${UiFormat.percent(factor.weight)} weight '
-                  '· +${factor.contribution.toStringAsFixed(1)} pts',
+                  '${UiFormat.percent(factor.weight)} weight, '
+                  '+${factor.contribution.round()} pts',
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   style: text.bodySmall,

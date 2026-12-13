@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../application/providers.dart';
 import '../../application/weights_notifier.dart';
 import '../../domain/entities/entities.dart';
@@ -31,15 +32,8 @@ class WeightSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.tune),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    'Adjust priorities',
-                    style: text.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  child: Text('Adjust priorities', style: text.titleLarge),
                 ),
                 TextButton(
                   key: const Key('reset-weights'),
@@ -172,7 +166,7 @@ Future<void> showWeightSheet(BuildContext context, BusinessProfile business) {
         padding: const EdgeInsets.all(16),
         child: Material(
           elevation: 8,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(BizlocRadius.sheet),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
             width: 460,

@@ -25,7 +25,7 @@ class ScoreRing extends StatelessWidget {
     final grade = Grade.forScore(score);
     final color = BizlocColors.forScore(score);
     final track = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final stroke = strokeWidth ?? size * 0.1;
+    final stroke = strokeWidth ?? size * 0.08;
     return Semantics(
       label:
           'Location score ${score.round()} out of 100, '
@@ -59,9 +59,9 @@ class ScoreRing extends StatelessWidget {
                   ),
                   if (showGrade && size >= 48)
                     Text(
-                      'Grade ${grade.letter}',
+                      grade.letter,
                       style: TextStyle(
-                        fontSize: math.max(9, size * 0.13),
+                        fontSize: math.max(10, size * 0.16),
                         fontWeight: FontWeight.w700,
                         color: color,
                         height: 1.3,
@@ -134,7 +134,7 @@ class ScoreBadge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: BizlocColors.forScore(score),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(BizlocRadius.chip),
         ),
         child: Text(
           '${score.round()} ${grade.letter}',

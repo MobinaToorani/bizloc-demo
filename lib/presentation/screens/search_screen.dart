@@ -6,11 +6,11 @@ import '../../app/theme.dart';
 import '../../application/providers.dart';
 import '../../application/search_form_notifier.dart';
 import '../../domain/entities/entities.dart';
+import '../../domain/scoring/factors/factors.dart';
 import '../format.dart';
 import '../routes.dart';
 import '../widgets/brand.dart';
 import '../widgets/business_icons.dart';
-import '../widgets/score_ring.dart';
 import '../widgets/theme_toggle.dart';
 
 /// Landing page and search form.
@@ -42,7 +42,7 @@ class SearchScreen extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1040),
                 child: const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  padding: EdgeInsets.fromLTRB(24, 40, 24, 0),
                   child: _SearchForm(),
                 ),
               ),
@@ -68,43 +68,46 @@ class _Hero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Find the best spot for your next business',
-          style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
+          'Pick the block before you sign the lease.',
+          style: (wide ? text.displayMedium : text.headlineLarge)?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.w800,
-            height: 1.15,
+            height: 1.05,
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          'Bizloc scores every candidate site on customer demographics, '
-          'competition, income, rent, safety and zoning, estimates how '
-          'likely a new business is to survive there, and explains why.',
-          style: text.titleMedium?.copyWith(
-            color: Colors.white.withValues(alpha: 0.88),
-            height: 1.45,
+        const SizedBox(height: 20),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Text(
+            'Choose a city and a kind of business. Bizloc ranks real '
+            'addresses on eight factors and estimates how likely a new '
+            'business there is to still be open in three years.',
+            style: text.titleMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.86),
+              fontWeight: FontWeight.w400,
+              height: 1.5,
+            ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         Wrap(
-          spacing: 12,
+          spacing: 16,
           runSpacing: 12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            FilledButton.icon(
+            FilledButton(
               key: const Key('quick-start'),
               style: FilledButton.styleFrom(
                 backgroundColor: BizlocColors.amber,
                 foregroundColor: BizlocColors.navy,
               ),
               onPressed: onQuickStart,
-              icon: const Icon(Icons.bolt),
-              label: const Text('Try Houston coffee shop'),
+              child: const Text('Try Houston coffee shop'),
             ),
             Text(
-              'One tap fills the form and runs the analysis.',
+              'Fills the form and runs it.',
               style: text.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.75),
+                color: Colors.white.withValues(alpha: 0.72),
               ),
             ),
           ],
@@ -112,32 +115,30 @@ class _Hero extends StatelessWidget {
       ],
     );
 
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [BizlocColors.navy, Color(0xFF12456B), Color(0xFF0F7F78)],
-        ),
-      ),
+    return ColoredBox(
+      color: BizlocColors.navy,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1040),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: wide ? 56 : 32,
-            ),
+            padding: EdgeInsets.fromLTRB(24, wide ? 64 : 36, 24, 40),
             child: wide
                 ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(flex: 6, child: copy),
-                      const SizedBox(width: 48),
-                      const Expanded(flex: 4, child: _HeroPreview()),
+                      const SizedBox(width: 64),
+                      const Expanded(flex: 4, child: _FactorIndex()),
                     ],
                   )
-                : copy,
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      copy,
+                      const SizedBox(height: 40),
+                      const _FactorIndex(),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -145,78 +146,41 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// A decorative example card that shows what a result looks like.
-class _HeroPreview extends StatelessWidget {
-  const _HeroPreview();
+/// The real list of what gets scored, read from the factor registry, so
+/// the landing page shows the method instead of a made-up result.
+class _FactorIndex extends StatelessWidget {
+  const _FactorIndex();
 
   @override
   Widget build(BuildContext context) {
-    const rows = [
-      ('Customer fit', 0.92, Icons.groups_outlined),
-      ('Competition', 0.78, Icons.storefront_outlined),
-      ('Foot traffic', 0.88, Icons.directions_walk_outlined),
-      ('Rent vs. budget', 0.64, Icons.square_foot_outlined),
+    final text = Theme.of(context).textTheme;
+    final rule = BorderSide(color: Colors.white.withValues(alpha: 0.18));
+    final rows = [
+      for (final f in ScoreFactors.all) f.label,
+      '3-year survival odds',
     ];
-    return ExcludeSemantics(
-      child: Card(
-        elevation: 8,
-        color: Theme.of(context).colorScheme.surface,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const ScoreRing(score: 84, size: 72),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Example result',
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
-                        Text(
-                          '3-year survival 74%',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          'Industry average 58%',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              for (final (label, value, icon) in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    children: [
-                      Icon(icon, size: 18),
-                      const SizedBox(width: 8),
-                      SizedBox(width: 110, child: Text(label)),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: value,
-                            minHeight: 8,
-                            color: BizlocColors.forScore(value * 100),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+    return Semantics(
+      label: 'Each site is scored on ${rows.join(', ')}.',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Each site is scored on',
+            style: text.titleSmall?.copyWith(color: BizlocColors.amber),
           ),
-        ),
+          const SizedBox(height: 8),
+          for (final label in rows)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(border: Border(top: rule)),
+              child: Text(
+                label,
+                style: text.bodyLarge?.copyWith(color: Colors.white),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -237,14 +201,10 @@ class _SearchForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Analyze a location',
-          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
+        Text('Analyze a location', style: text.headlineMedium),
         const SizedBox(height: 4),
         Text(
-          'Tell us where and what. We rank specific sites, not just '
-          'neighborhoods.',
+          'Bizloc ranks individual addresses, not whole neighborhoods.',
           style: text.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -286,7 +246,8 @@ class _SearchForm extends ConsumerWidget {
                 onPressed: criteria == null
                     ? null
                     : () => context.push(AppRoutes.results(criteria)),
-                icon: const Icon(Icons.travel_explore),
+                icon: const Icon(Icons.arrow_forward),
+                iconAlignment: IconAlignment.end,
                 label: const Text('Analyze locations'),
               ),
             ),
@@ -297,7 +258,6 @@ class _SearchForm extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               'Pick a city and a business type to continue.',
-              textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
           ),
@@ -315,25 +275,26 @@ class _StepLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.titleMedium;
     return Semantics(
       header: true,
+      label: 'Step $number: $label',
+      excludeSemantics: true,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: scheme.secondary,
-            foregroundColor: scheme.onSecondary,
+          SizedBox(
+            width: 24,
             child: Text(
               '$number',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: style?.copyWith(
+                color: scheme.secondary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-          const SizedBox(width: 10),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(label, style: style),
         ],
       ),
     );
@@ -438,7 +399,7 @@ class _BusinessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final borderColor = selected ? scheme.secondary : scheme.outlineVariant;
+    final accent = scheme.primary;
     return Semantics(
       selected: selected,
       button: true,
@@ -446,32 +407,25 @@ class _BusinessCard extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         key: Key('business-${type.id}'),
-        color: selected
-            ? scheme.secondary.withValues(alpha: 0.10)
-            : scheme.surfaceContainerLow,
+        color: selected ? accent.withValues(alpha: 0.06) : scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: borderColor, width: selected ? 2 : 1),
+          borderRadius: BorderRadius.circular(BizlocRadius.card),
+          side: BorderSide(
+            color: selected ? accent : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            // Keep the content in place when the border thickens.
+            padding: EdgeInsets.all(selected ? 11 : 12),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? scheme.secondary
-                        : scheme.secondary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    businessIcon(type.id),
-                    color: selected ? scheme.onSecondary : scheme.secondary,
-                  ),
+                Icon(
+                  businessIcon(type.id),
+                  color: selected ? accent : scheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -486,15 +440,14 @@ class _BusinessCard extends StatelessWidget {
                       ),
                       Text(
                         type.description,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                if (selected)
-                  Icon(Icons.check_circle, color: scheme.secondary, size: 20),
               ],
             ),
           ),
@@ -518,64 +471,60 @@ class _SpaceAndBudget extends ConsumerWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _SliderRow(
-              icon: Icons.square_foot_outlined,
-              label: 'Space needed',
-              value: '${UiFormat.number(form.requiredSqFt)} sq ft',
-              slider: Slider(
-                key: const Key('sqft-slider'),
-                value: form.requiredSqFt.toDouble(),
-                min: SearchFormNotifier.minSqFt.toDouble(),
-                max: SearchFormNotifier.maxSqFt.toDouble(),
-                divisions:
-                    (SearchFormNotifier.maxSqFt - SearchFormNotifier.minSqFt) ~/
-                    50,
-                label: '${UiFormat.number(form.requiredSqFt)} sq ft',
-                semanticFormatterCallback: (v) =>
-                    '${UiFormat.number(v)} square feet',
-                onChanged: (v) => notifier.setRequiredSqFt(v.round()),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SliderRow(
+            label: 'Space needed',
+            value: '${UiFormat.number(form.requiredSqFt)} sq ft',
+            slider: Slider(
+              key: const Key('sqft-slider'),
+              value: form.requiredSqFt.toDouble(),
+              min: SearchFormNotifier.minSqFt.toDouble(),
+              max: SearchFormNotifier.maxSqFt.toDouble(),
+              divisions:
+                  (SearchFormNotifier.maxSqFt - SearchFormNotifier.minSqFt) ~/
+                  50,
+              label: '${UiFormat.number(form.requiredSqFt)} sq ft',
+              semanticFormatterCallback: (v) =>
+                  '${UiFormat.number(v)} square feet',
+              onChanged: (v) => notifier.setRequiredSqFt(v.round()),
             ),
-            Text(
-              business == null
-                  ? 'Pick a business type to see its typical size.'
-                  : 'Typical ${business.name.toLowerCase()}: '
-                        '${UiFormat.number(business.typicalSqFt)} sq ft',
-              style: hintStyle,
+          ),
+          Text(
+            business == null
+                ? 'Pick a business type to see its typical size.'
+                : 'Typical ${business.name.toLowerCase()}: '
+                      '${UiFormat.number(business.typicalSqFt)} sq ft',
+            style: hintStyle,
+          ),
+          const SizedBox(height: 16),
+          _SliderRow(
+            label: 'Monthly rent budget',
+            value: '${UiFormat.money(form.monthlyBudget)} / mo',
+            slider: Slider(
+              key: const Key('budget-slider'),
+              value: form.monthlyBudget,
+              min: SearchFormNotifier.minBudget,
+              max: SearchFormNotifier.maxBudget,
+              divisions:
+                  ((SearchFormNotifier.maxBudget -
+                              SearchFormNotifier.minBudget) /
+                          250)
+                      .round(),
+              label: UiFormat.money(form.monthlyBudget),
+              semanticFormatterCallback: (v) =>
+                  '${UiFormat.money(v)} per month',
+              onChanged: notifier.setMonthlyBudget,
             ),
-            const SizedBox(height: 16),
-            _SliderRow(
-              icon: Icons.account_balance_wallet_outlined,
-              label: 'Monthly rent budget',
-              value: '${UiFormat.money(form.monthlyBudget)} / mo',
-              slider: Slider(
-                key: const Key('budget-slider'),
-                value: form.monthlyBudget,
-                min: SearchFormNotifier.minBudget,
-                max: SearchFormNotifier.maxBudget,
-                divisions:
-                    ((SearchFormNotifier.maxBudget -
-                                SearchFormNotifier.minBudget) /
-                            250)
-                        .round(),
-                label: UiFormat.money(form.monthlyBudget),
-                semanticFormatterCallback: (v) =>
-                    '${UiFormat.money(v)} per month',
-                onChanged: notifier.setMonthlyBudget,
-              ),
-            ),
-            Text(
-              'Sites over budget or smaller than you need are flagged.',
-              style: hintStyle,
-            ),
-          ],
-        ),
+          ),
+          Text(
+            'Sites that cost more or are smaller than this get flagged.',
+            style: hintStyle,
+          ),
+        ],
       ),
     );
   }
@@ -583,13 +532,11 @@ class _SpaceAndBudget extends ConsumerWidget {
 
 class _SliderRow extends StatelessWidget {
   const _SliderRow({
-    required this.icon,
     required this.label,
     required this.value,
     required this.slider,
   });
 
-  final IconData icon;
   final String label;
   final String value;
   final Widget slider;
@@ -601,8 +548,6 @@ class _SliderRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,

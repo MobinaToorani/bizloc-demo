@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../application/compare_notifier.dart';
 import '../../application/filters_notifier.dart';
 import '../../application/results_notifier.dart';
@@ -200,7 +201,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     elevation: 12,
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24),
+                      top: Radius.circular(BizlocRadius.sheet),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: list(controller),
@@ -240,11 +241,11 @@ class _ResultsTitle extends StatelessWidget {
                     : '${d.business.name} in ${d.city.displayName}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: text.titleMedium,
               ),
               Text(
-                '${UiFormat.number(criteria.requiredSqFt)} sq ft'
-                '  ·  ${UiFormat.money(criteria.monthlyBudget)}/mo budget',
+                '${UiFormat.number(criteria.requiredSqFt)} sq ft, '
+                'up to ${UiFormat.money(criteria.monthlyBudget)}/mo',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.bodySmall,
@@ -399,9 +400,7 @@ class _ResultsList extends ConsumerWidget {
           icon: Icons.cloud_off,
           isError: true,
           title: 'Could not load locations',
-          message:
-              'Something went wrong while analyzing this area. '
-              'Please try again.',
+          message: 'Scoring stopped before it finished. Retry to run it again.',
           actionLabel: 'Retry',
           onAction: () => ref.invalidate(resultsProvider(criteria)),
         ),
@@ -436,17 +435,19 @@ class _ResultsList extends ConsumerWidget {
             onOpen: onOpen,
             onSelect: onSelect,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 28),
           Semantics(
             header: true,
             child: Text(
               'All locations (${shown.length})',
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: text.titleLarge,
             ),
           ),
           Text(
-            'Ranked by location score. Tap a card to find it on the map.',
-            style: text.bodySmall,
+            'Tap a card to find it on the map.',
+            style: text.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           AnimatedRankedList(
@@ -499,33 +500,24 @@ class _Summary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final filtered = data.ranked.length - shownCount;
-    final best = data.ranked.isEmpty ? null : data.ranked.first;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: 12,
+      runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Chip(
-          avatar: const Icon(Icons.place_outlined, size: 18),
-          label: Text('${data.ranked.length} sites analyzed'),
+        Text(
+          '${data.ranked.length} sites scored in ${data.city.name}',
+          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        if (best != null)
-          Chip(
-            avatar: Icon(
-              Icons.emoji_events_outlined,
-              size: 18,
-              color: scheme.tertiary,
-            ),
-            label: Text('Best score ${best.overall.round()}'),
-          ),
+        const SampleDataBadge(compact: true),
         if (filtered > 0)
-          ActionChip(
-            avatar: const Icon(Icons.filter_alt_off, size: 18),
-            label: Text('$filtered hidden by filters'),
+          TextButton.icon(
+            icon: const Icon(Icons.filter_alt_off, size: 18),
+            label: Text('$filtered hidden by filters. Show all'),
             onPressed: () => ref.read(filtersProvider.notifier).reset(),
           ),
-        const SampleDataBadge(compact: true),
       ],
     );
   }

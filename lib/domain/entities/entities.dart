@@ -1,0 +1,12 @@
+export 'business_profile.dart';
+export 'candidate_location.dart';
+export 'city.dart';
+export 'competitor.dart';
+export 'demographics.dart';
+export 'factor_result.dart';
+export 'geo_point.dart';
+export 'location_metrics.dart';
+export 'scored_location.dart';
+export 'scoring_context.dart';
+export 'search_criteria.dart';
+export 'zoning_type.dart';

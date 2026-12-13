@@ -1,3 +1,4 @@
+import 'package:bizloc_demo/domain/scoring/factors/factors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,5 +11,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Recommended locations'), findsOneWidget);
     expect(find.textContaining('Coffee shop in Houston'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('top-pick-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('AI survival estimate'), findsOneWidget);
+    expect(find.text('Score breakdown'), findsOneWidget);
+    for (final f in ScoreFactors.all) {
+      expect(find.byKey(Key('factor-row-${f.id}')), findsOneWidget);
+    }
   });
 }

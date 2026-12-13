@@ -62,7 +62,6 @@ class LocationCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          onDoubleTap: onOpen,
           child: SizedBox(
             height: kLocationCardHeight,
             child: Padding(

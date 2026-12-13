@@ -20,4 +20,31 @@ void main() {
       expect(find.byKey(Key('factor-row-${f.id}')), findsOneWidget);
     }
   });
+
+  testWidgets('compare two locations shows the radar and table', (
+    tester,
+  ) async {
+    await pumpBizlocApp(tester);
+    await tester.tap(find.byKey(const Key('quick-start')));
+    await tester.pumpAndSettle();
+
+    final toggles = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('compare-toggle-'),
+    );
+    await tester.ensureVisible(toggles.first);
+    await tester.tap(toggles.first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(toggles.at(1));
+    await tester.tap(toggles.at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected to compare'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('compare-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Compare locations'), findsOneWidget);
+    expect(find.text('Factor profile'), findsOneWidget);
+    expect(find.text('Side by side'), findsOneWidget);
+  });
 }

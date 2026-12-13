@@ -65,7 +65,8 @@ class SpaceAndRentFactor extends ScoreFactor {
 
     return FactorScore(
       score: score,
-      explanation: '${Fmt.thousands(m.availableSqFt)} sq ft at '
+      explanation:
+          '${Fmt.thousands(m.availableSqFt)} sq ft at '
           '\$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft/yr is about '
           '${Fmt.dollars(rent)}/mo, ${(ratio * 100).round()}% of your budget'
           '${shortfall > 0 ? ', and smaller than you need' : ''}.',

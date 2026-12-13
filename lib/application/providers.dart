@@ -19,9 +19,8 @@ final survivalEstimatorProvider = Provider<SurvivalEstimator>(
 );
 
 final locationScorerProvider = Provider<LocationScorer>(
-  (ref) => LocationScorer(
-    survivalEstimator: ref.watch(survivalEstimatorProvider),
-  ),
+  (ref) =>
+      LocationScorer(survivalEstimator: ref.watch(survivalEstimatorProvider)),
 );
 
 final citiesProvider = FutureProvider<List<City>>(

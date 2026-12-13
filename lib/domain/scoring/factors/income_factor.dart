@@ -38,7 +38,8 @@ class IncomeFactor extends ScoreFactor {
     }
     return FactorScore(
       score: score,
-      explanation: 'Median household income is ${Fmt.dollars(m.medianIncome)}, '
+      explanation:
+          'Median household income is ${Fmt.dollars(m.medianIncome)}, '
           '$relation the ideal ${Fmt.dollars(p.idealIncome)} '
           'for a ${p.name.toLowerCase()}.',
       summary: score >= 60

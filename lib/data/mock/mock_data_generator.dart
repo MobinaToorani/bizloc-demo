@@ -45,10 +45,10 @@ class MockDataGenerator {
     final cityId = city.city.id;
     final result = <CandidateLocation>[];
     for (final n in city.neighborhoods) {
-      final count = minSitesPerNeighborhood +
-          SeededRandom.fromKey('$cityId|${n.name}|sites').nextInt(
-            maxSitesPerNeighborhood - minSitesPerNeighborhood + 1,
-          );
+      final count =
+          minSitesPerNeighborhood +
+          SeededRandom.fromKey('$cityId|${n.name}|sites')
+              .nextInt(maxSitesPerNeighborhood - minSitesPerNeighborhood + 1);
       for (var site = 0; site < count; site++) {
         result.add(_site(cityId, n, site, profile));
       }
@@ -149,8 +149,10 @@ class MockDataGenerator {
   }) {
     final busy = traffic / 100;
     final per10k = profile.competitionTolerance * r.range(0.15, 0.6 + busy);
-    final count =
-        (per10k * population / 10000).round().clamp(0, maxCompetitors);
+    final count = (per10k * population / 10000).round().clamp(
+      0,
+      maxCompetitors,
+    );
 
     final prefixes = [
       ...?_cityPrefixes[cityId],
@@ -165,21 +167,28 @@ class MockDataGenerator {
     final result = <Competitor>[];
     for (var i = 0; i < count; i++) {
       var name = '${r.pick(prefixes)} ${r.pick(suffixes)}';
-      for (var attempt = 0; usedNames.contains(name) && attempt < 8; attempt++) {
+      for (
+        var attempt = 0;
+        usedNames.contains(name) && attempt < 8;
+        attempt++
+      ) {
         name = '${r.pick(prefixes)} ${r.pick(suffixes)}';
       }
       if (usedNames.contains(name)) name = '$name #${i + 1}';
       usedNames.add(name);
 
-      final rating =
-          _round((3.55 + 0.9 * affluence + r.jitter(0.55)).clamp(2.6, 4.9), 1);
+      final rating = _round(
+        (3.55 + 0.9 * affluence + r.jitter(0.55)).clamp(2.6, 4.9),
+        1,
+      );
       final reviews = 12 + r.nextInt(40 + (traffic * 8).round());
       final miles = r.range(0.12, 0.95);
       final bearing = r.range(0, 2 * math.pi);
       final point = GeoPoint(
         _round(site.latitude + miles * math.cos(bearing) / 69.0, 6),
         _round(
-          site.longitude + miles * math.sin(bearing) / (69.0 * math.cos(latRad)),
+          site.longitude +
+              miles * math.sin(bearing) / (69.0 * math.cos(latRad)),
           6,
         ),
       );

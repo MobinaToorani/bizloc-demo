@@ -28,7 +28,8 @@ class CompetitionFactor extends ScoreFactor {
     final n = m.competitorCount;
     return FactorScore(
       score: score,
-      explanation: '$n competing ${n == 1 ? 'business' : 'businesses'} '
+      explanation:
+          '$n competing ${n == 1 ? 'business' : 'businesses'} '
           'within 1 mile (${per10k.toStringAsFixed(1)} per 10k residents; '
           'this business type absorbs about '
           '${p.competitionTolerance.toStringAsFixed(1)}).',

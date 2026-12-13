@@ -48,7 +48,10 @@ class LogisticSurvivalEstimator implements SurvivalEstimator {
       if (f.factorId == FactorIds.zoning && gateMultiplier < 1) {
         deviation += gatePenalty;
       }
-      final without = _apply(baseline.threeYear, _shift(overallScore - deviation));
+      final without = _apply(
+        baseline.threeYear,
+        _shift(overallScore - deviation),
+      );
       final points = (p3 - without) * 100;
       if (points.abs() >= 0.5) {
         drivers.add(
@@ -73,8 +76,7 @@ class LogisticSurvivalEstimator implements SurvivalEstimator {
     );
   }
 
-  double _shift(double score) =>
-      slopePer10Points * (score - neutralScore) / 10;
+  double _shift(double score) => slopePer10Points * (score - neutralScore) / 10;
 
   static double _apply(double baseline, double shift) =>
       _sigmoid(_logit(baseline) + shift);

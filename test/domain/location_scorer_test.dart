@@ -19,8 +19,11 @@ class _ConstantFactor extends ScoreFactor {
   String get label => id;
 
   @override
-  FactorScore evaluate(LocationMetrics m, BusinessProfile p, ScoringContext c) =>
-      FactorScore(score: value, explanation: 'constant', summary: id);
+  FactorScore evaluate(
+    LocationMetrics m,
+    BusinessProfile p,
+    ScoringContext c,
+  ) => FactorScore(score: value, explanation: 'constant', summary: id);
 }
 
 void main() {
@@ -72,20 +75,21 @@ void main() {
         factors: const [_ConstantFactor('a', 80), _ConstantFactor('b', 40)],
       );
       final p = testProfile(weights: const {'a': 3, 'b': 1});
-      final s = custom.score(
-        testLocation('x', testMetrics()),
-        p,
-        testContext,
-      );
+      final s = custom.score(testLocation('x', testMetrics()), p, testContext);
       expect(s.overall, closeTo((3 * 80 + 1 * 40) / 4, 1e-9));
-      final contributions =
-          s.factors.fold<double>(0, (sum, f) => sum + f.contribution);
+      final contributions = s.factors.fold<double>(
+        0,
+        (sum, f) => sum + f.contribution,
+      );
       expect(contributions, closeTo(s.overall, 1e-9));
     });
 
     test('returns all 8 factors with explanations', () {
-      final s = scorer.score(testLocation('x', testMetrics()), profile,
-          testContext);
+      final s = scorer.score(
+        testLocation('x', testMetrics()),
+        profile,
+        testContext,
+      );
       expect(s.factors, hasLength(8));
       expect(s.factor(FactorIds.safety), isNotNull);
       expect(s.factor('nope'), isNull);
@@ -106,8 +110,10 @@ void main() {
       );
       expect(bad.isGated, isTrue);
       expect(bad.gateMultiplier, ZoningFactor.failMultiplier);
-      final preGate =
-          bad.factors.fold<double>(0, (sum, f) => sum + f.contribution);
+      final preGate = bad.factors.fold<double>(
+        0,
+        (sum, f) => sum + f.contribution,
+      );
       expect(bad.overall, closeTo(preGate * 0.4, 1e-9));
       expect(bad.overall, lessThan(ok.overall * 0.5));
       expect(bad.warnings.join(), contains('Zoning conflict'));

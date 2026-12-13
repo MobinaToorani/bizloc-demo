@@ -59,8 +59,9 @@ class ResultsNotifier extends AsyncNotifier<ResultsData> {
     final cities = await repo.fetchCities();
     final types = await repo.fetchBusinessTypes();
     final city = cities.where((c) => c.id == criteria.cityId).firstOrNull;
-    final business =
-        types.where((t) => t.id == criteria.businessTypeId).firstOrNull;
+    final business = types
+        .where((t) => t.id == criteria.businessTypeId)
+        .firstOrNull;
     if (city == null || business == null) {
       throw StateError('That city or business type is not available.');
     }
@@ -96,20 +97,21 @@ class ResultsNotifier extends AsyncNotifier<ResultsData> {
 
 /// Results per search. Errors surface immediately (no automatic retry) so
 /// the error state with its Retry button shows.
-final resultsProvider = AsyncNotifierProvider.family<ResultsNotifier,
-    ResultsData, SearchCriteria>(
-  ResultsNotifier.new,
-  retry: (retryCount, error) => null,
-);
+final resultsProvider =
+    AsyncNotifierProvider.family<ResultsNotifier, ResultsData, SearchCriteria>(
+      ResultsNotifier.new,
+      retry: (retryCount, error) => null,
+    );
 
 /// Ranked results after the user's filters. Filtering never changes
 /// scores, only which locations are shown.
 final visibleResultsProvider =
-    Provider.family<AsyncValue<List<ScoredLocation>>, SearchCriteria>(
-  (ref, criteria) {
-    final filters = ref.watch(filtersProvider);
-    return ref
-        .watch(resultsProvider(criteria))
-        .whenData((data) => data.ranked.where(filters.accepts).toList());
-  },
-);
+    Provider.family<AsyncValue<List<ScoredLocation>>, SearchCriteria>((
+      ref,
+      criteria,
+    ) {
+      final filters = ref.watch(filtersProvider);
+      return ref
+          .watch(resultsProvider(criteria))
+          .whenData((data) => data.ranked.where(filters.accepts).toList());
+    });

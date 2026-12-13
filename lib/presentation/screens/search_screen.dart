@@ -19,8 +19,9 @@ class SearchScreen extends ConsumerWidget {
 
   Future<void> _quickStart(BuildContext context, WidgetRef ref) async {
     const criteria = SearchFormNotifier.quickStartCriteria;
-    final ok =
-        await ref.read(searchFormProvider.notifier).applyCriteria(criteria);
+    final ok = await ref
+        .read(searchFormProvider.notifier)
+        .applyCriteria(criteria);
     if (ok && context.mounted) {
       await context.push(AppRoutes.results(criteria));
     }
@@ -179,9 +180,7 @@ class _HeroPreview extends StatelessWidget {
                         ),
                         Text(
                           '3-year survival 74%',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
@@ -238,9 +237,10 @@ class _SearchForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Analyze a location', style: text.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-        )),
+        Text(
+          'Analyze a location',
+          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 4),
         Text(
           'Tell us where and what. We rank specific sites, not just '
@@ -331,9 +331,7 @@ class _StepLabel extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
+            style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
@@ -397,8 +395,8 @@ class _BusinessGrid extends StatelessWidget {
         final columns = constraints.maxWidth >= 720
             ? 4
             : constraints.maxWidth >= 420
-                ? 3
-                : 2;
+            ? 3
+            : 2;
         const spacing = 12.0;
         final width =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -531,8 +529,8 @@ class _SpaceAndBudget extends ConsumerWidget {
                 value: form.requiredSqFt.toDouble(),
                 min: SearchFormNotifier.minSqFt.toDouble(),
                 max: SearchFormNotifier.maxSqFt.toDouble(),
-                divisions: (SearchFormNotifier.maxSqFt -
-                        SearchFormNotifier.minSqFt) ~/
+                divisions:
+                    (SearchFormNotifier.maxSqFt - SearchFormNotifier.minSqFt) ~/
                     50,
                 label: '${UiFormat.number(form.requiredSqFt)} sq ft',
                 semanticFormatterCallback: (v) =>
@@ -544,7 +542,7 @@ class _SpaceAndBudget extends ConsumerWidget {
               business == null
                   ? 'Pick a business type to see its typical size.'
                   : 'Typical ${business.name.toLowerCase()}: '
-                      '${UiFormat.number(business.typicalSqFt)} sq ft',
+                        '${UiFormat.number(business.typicalSqFt)} sq ft',
               style: hintStyle,
             ),
             const SizedBox(height: 16),
@@ -557,10 +555,11 @@ class _SpaceAndBudget extends ConsumerWidget {
                 value: form.monthlyBudget,
                 min: SearchFormNotifier.minBudget,
                 max: SearchFormNotifier.maxBudget,
-                divisions: ((SearchFormNotifier.maxBudget -
-                            SearchFormNotifier.minBudget) /
-                        250)
-                    .round(),
+                divisions:
+                    ((SearchFormNotifier.maxBudget -
+                                SearchFormNotifier.minBudget) /
+                            250)
+                        .round(),
                 label: UiFormat.money(form.monthlyBudget),
                 semanticFormatterCallback: (v) =>
                     '${UiFormat.money(v)} per month',
@@ -602,10 +601,7 @@ class _SliderRow extends StatelessWidget {
             const SizedBox(width: 8),
             Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
             const Spacer(),
-            Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),
         slider,

@@ -9,9 +9,12 @@ import 'fixtures.dart';
 void main() {
   final profile = testProfile();
 
-  double scoreOf(ScoreFactor f, LocationMetrics m,
-          [BusinessProfile? p, ScoringContext c = testContext]) =>
-      f.evaluate(m, p ?? profile, c).score;
+  double scoreOf(
+    ScoreFactor f,
+    LocationMetrics m, [
+    BusinessProfile? p,
+    ScoringContext c = testContext,
+  ]) => f.evaluate(m, p ?? profile, c).score;
 
   group('every factor stays within 0..100', () {
     final extremes = <String, LocationMetrics>{

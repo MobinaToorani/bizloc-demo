@@ -27,7 +27,8 @@ class ScoreRing extends StatelessWidget {
     final track = Theme.of(context).colorScheme.surfaceContainerHighest;
     final stroke = strokeWidth ?? size * 0.1;
     return Semantics(
-      label: 'Location score ${score.round()} out of 100, '
+      label:
+          'Location score ${score.round()} out of 100, '
           'grade ${grade.letter}',
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
@@ -91,7 +92,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset(stroke / 2, stroke / 2) &
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
     final base = Paint()
       ..style = PaintingStyle.stroke

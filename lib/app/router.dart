@@ -14,10 +14,7 @@ import '../presentation/screens/search_screen.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SearchScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const SearchScreen()),
       GoRoute(
         path: '/results',
         builder: (context, state) => ResultsScreen(

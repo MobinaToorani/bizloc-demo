@@ -302,8 +302,20 @@ abstract final class BusinessTypeCatalog {
       'Child Care',
       'Little Scholars',
     ],
-    'auto_repair': ['Auto Care', 'Motors', 'Auto Repair', 'Garage', 'Tire & Lube'],
-    'salon_barber': ['Salon', 'Barber Co.', 'Hair Studio', 'Cuts', 'Blowout Bar'],
+    'auto_repair': [
+      'Auto Care',
+      'Motors',
+      'Auto Repair',
+      'Garage',
+      'Tire & Lube',
+    ],
+    'salon_barber': [
+      'Salon',
+      'Barber Co.',
+      'Hair Studio',
+      'Cuts',
+      'Blowout Bar',
+    ],
   };
 
   /// Name beginnings shared by all business types.

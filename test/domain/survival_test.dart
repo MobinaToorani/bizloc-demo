@@ -76,8 +76,10 @@ void main() {
     expect(drivers.length, lessThanOrEqualTo(3));
     expect(drivers, isNotEmpty);
     for (var i = 1; i < drivers.length; i++) {
-      expect(drivers[i - 1].points.abs(),
-          greaterThanOrEqualTo(drivers[i].points.abs()));
+      expect(
+        drivers[i - 1].points.abs(),
+        greaterThanOrEqualTo(drivers[i].points.abs()),
+      );
     }
     expect(drivers.map((d) => d.factorId), [
       FactorIds.spaceRent,

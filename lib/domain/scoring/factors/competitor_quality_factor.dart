@@ -23,7 +23,8 @@ class CompetitorQualityFactor extends ScoreFactor {
     if (avg == null) {
       return const FactorScore(
         score: noCompetitorScore,
-        explanation: 'No direct competitors nearby, so there are no '
+        explanation:
+            'No direct competitors nearby, so there are no '
             'incumbents with loyal customers to win over.',
         summary: 'No incumbents',
       );
@@ -39,7 +40,8 @@ class CompetitorQualityFactor extends ScoreFactor {
     }
     return FactorScore(
       score: score,
-      explanation: 'Nearby competitors average ${avg.toStringAsFixed(1)} '
+      explanation:
+          'Nearby competitors average ${avg.toStringAsFixed(1)} '
           'stars: $reading.',
       summary: score >= 60 ? 'Weak incumbents' : 'Strong incumbents',
     );

@@ -61,8 +61,10 @@ void main() {
         perNeighborhood[s.neighborhood] =
             (perNeighborhood[s.neighborhood] ?? 0) + 1;
       }
-      expect(perNeighborhood.length,
-          CityCatalog.byId('houston')!.neighborhoods.length);
+      expect(
+        perNeighborhood.length,
+        CityCatalog.byId('houston')!.neighborhoods.length,
+      );
       for (final count in perNeighborhood.values) {
         expect(count, inInclusiveRange(3, 5));
       }
@@ -78,8 +80,10 @@ void main() {
         expect(a[i].address, b[i].address);
         expect(a[i].point, b[i].point);
         expect(a[i].metrics.medianIncome, b[i].metrics.medianIncome);
-        expect(a[i].metrics.competitors.map((c) => c.name),
-            b[i].metrics.competitors.map((c) => c.name));
+        expect(
+          a[i].metrics.competitors.map((c) => c.name),
+          b[i].metrics.competitors.map((c) => c.name),
+        );
       }
     });
 

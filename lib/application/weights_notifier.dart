@@ -13,10 +13,7 @@ class WeightsNotifier extends Notifier<Map<String, double>> {
   Map<String, double> build() => const {};
 
   void setWeight(String factorId, double weight) {
-    state = {
-      ...state,
-      factorId: weight.clamp(minWeight, maxWeight).toDouble(),
-    };
+    state = {...state, factorId: weight.clamp(minWeight, maxWeight).toDouble()};
   }
 
   void reset() {
@@ -24,7 +21,6 @@ class WeightsNotifier extends Notifier<Map<String, double>> {
   }
 }
 
-final weightsProvider =
-    NotifierProvider<WeightsNotifier, Map<String, double>>(
+final weightsProvider = NotifierProvider<WeightsNotifier, Map<String, double>>(
   WeightsNotifier.new,
 );

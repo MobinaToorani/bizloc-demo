@@ -11,10 +11,8 @@ import 'survival/survival_estimator.dart';
 /// Weights start from [BusinessProfile.defaultWeights]; user overrides,
 /// keyed by factor id, replace individual defaults.
 class LocationScorer {
-  LocationScorer({
-    required this.survivalEstimator,
-    List<ScoreFactor>? factors,
-  }) : factors = List.unmodifiable(factors ?? ScoreFactors.all);
+  LocationScorer({required this.survivalEstimator, List<ScoreFactor>? factors})
+    : factors = List.unmodifiable(factors ?? ScoreFactors.all);
 
   final List<ScoreFactor> factors;
   final SurvivalEstimator survivalEstimator;

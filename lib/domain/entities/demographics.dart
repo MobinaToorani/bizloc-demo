@@ -69,8 +69,8 @@ class HouseholdMix {
   final double retirees;
 
   double share(HouseholdSegment segment) => switch (segment) {
-        HouseholdSegment.familiesWithKids => familiesWithKids,
-        HouseholdSegment.students => students,
-        HouseholdSegment.retirees => retirees,
-      };
+    HouseholdSegment.familiesWithKids => familiesWithKids,
+    HouseholdSegment.students => students,
+    HouseholdSegment.retirees => retirees,
+  };
 }

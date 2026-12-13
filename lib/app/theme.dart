@@ -31,9 +31,7 @@ abstract final class BizlocTheme {
   static const _fontFamily = 'Inter';
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: BizlocColors.teal,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: BizlocColors.teal).copyWith(
       primary: BizlocColors.navy,
       onPrimary: Colors.white,
       secondary: BizlocColors.teal,
@@ -45,18 +43,19 @@ abstract final class BizlocTheme {
   }
 
   static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: BizlocColors.teal,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: const Color(0xFF5FD4C9),
-      onPrimary: const Color(0xFF00201D),
-      secondary: BizlocColors.teal,
-      onSecondary: Colors.white,
-      tertiary: BizlocColors.amber,
-      onTertiary: BizlocColors.navy,
-      surface: BizlocColors.darkSurface,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: BizlocColors.teal,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: const Color(0xFF5FD4C9),
+          onPrimary: const Color(0xFF00201D),
+          secondary: BizlocColors.teal,
+          onSecondary: Colors.white,
+          tertiary: BizlocColors.amber,
+          onTertiary: BizlocColors.navy,
+          surface: BizlocColors.darkSurface,
+        );
     return _base(scheme);
   }
 

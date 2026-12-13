@@ -12,7 +12,7 @@ abstract final class AppRoutes {
       Uri(path: '/location/$id', queryParameters: c.toQuery()).toString();
 
   static String compare(SearchCriteria c, List<String> ids) => Uri(
-        path: '/compare',
-        queryParameters: {...c.toQuery(), 'ids': ids.join(',')},
-      ).toString();
+    path: '/compare',
+    queryParameters: {...c.toQuery(), 'ids': ids.join(',')},
+  ).toString();
 }

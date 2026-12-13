@@ -36,13 +36,12 @@ class SearchFormState {
     BusinessProfile? business,
     int? requiredSqFt,
     double? monthlyBudget,
-  }) =>
-      SearchFormState(
-        city: city ?? this.city,
-        business: business ?? this.business,
-        requiredSqFt: requiredSqFt ?? this.requiredSqFt,
-        monthlyBudget: monthlyBudget ?? this.monthlyBudget,
-      );
+  }) => SearchFormState(
+    city: city ?? this.city,
+    business: business ?? this.business,
+    requiredSqFt: requiredSqFt ?? this.requiredSqFt,
+    monthlyBudget: monthlyBudget ?? this.monthlyBudget,
+  );
 }
 
 class SearchFormNotifier extends Notifier<SearchFormState> {
@@ -78,8 +77,8 @@ class SearchFormNotifier extends Notifier<SearchFormState> {
   void setRequiredSqFt(int sqFt) =>
       state = state.copyWith(requiredSqFt: sqFt.clamp(minSqFt, maxSqFt));
 
-  void setMonthlyBudget(double budget) => state =
-      state.copyWith(monthlyBudget: budget.clamp(minBudget, maxBudget));
+  void setMonthlyBudget(double budget) =>
+      state = state.copyWith(monthlyBudget: budget.clamp(minBudget, maxBudget));
 
   /// Fills the form from [criteria] (quick start or a shared link).
   /// Returns `false` if the city or business type is unknown.
@@ -87,8 +86,9 @@ class SearchFormNotifier extends Notifier<SearchFormState> {
     final cities = await ref.read(citiesProvider.future);
     final types = await ref.read(businessTypesProvider.future);
     final city = cities.where((c) => c.id == criteria.cityId).firstOrNull;
-    final business =
-        types.where((t) => t.id == criteria.businessTypeId).firstOrNull;
+    final business = types
+        .where((t) => t.id == criteria.businessTypeId)
+        .firstOrNull;
     if (city == null || business == null) return false;
     if (business != state.business) {
       ref.read(weightsProvider.notifier).reset();
@@ -113,5 +113,5 @@ class SearchFormNotifier extends Notifier<SearchFormState> {
 
 final searchFormProvider =
     NotifierProvider<SearchFormNotifier, SearchFormState>(
-  SearchFormNotifier.new,
-);
+      SearchFormNotifier.new,
+    );

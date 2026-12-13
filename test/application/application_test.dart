@@ -36,8 +36,10 @@ void main() {
       expect(data.business.id, 'coffee_shop');
       expect(data.ranked, isNotEmpty);
       for (var i = 1; i < data.ranked.length; i++) {
-        expect(data.ranked[i - 1].overall,
-            greaterThanOrEqualTo(data.ranked[i].overall));
+        expect(
+          data.ranked[i - 1].overall,
+          greaterThanOrEqualTo(data.ranked[i].overall),
+        );
       }
       final top = data.ranked.first;
       expect(data.byId(top.id), same(top));
@@ -45,8 +47,7 @@ void main() {
       expect(data.byId('missing'), isNull);
     });
 
-    test('changing a weight re-ranks in memory without re-fetching',
-        () async {
+    test('changing a weight re-ranks in memory without re-fetching', () async {
       final repo = _MockRepository();
       when(repo.fetchCities).thenAnswer((_) => fast.fetchCities());
       when(repo.fetchBusinessTypes)
@@ -130,8 +131,9 @@ void main() {
       expect(state.isActive, isTrue);
       expect(state.activeCount, 3);
 
-      final visible =
-          container.read(visibleResultsProvider(criteria)).requireValue;
+      final visible = container
+          .read(visibleResultsProvider(criteria))
+          .requireValue;
       expect(visible.length, lessThan(all.ranked.length));
       for (final s in visible) {
         expect(s.overall, greaterThanOrEqualTo(65));
@@ -168,17 +170,20 @@ void main() {
       form.selectBusiness(daycare);
       final state = container.read(searchFormProvider);
       expect(state.requiredSqFt, daycare.typicalSqFt);
-      expect(
-          state.monthlyBudget, SearchFormNotifier.defaultBudgetFor(daycare));
+      expect(state.monthlyBudget, SearchFormNotifier.defaultBudgetFor(daycare));
       expect(container.read(weightsProvider), isEmpty);
       expect(state.toCriteria()!.businessTypeId, 'daycare');
 
       form.setRequiredSqFt(100000);
       form.setMonthlyBudget(10);
-      expect(container.read(searchFormProvider).requiredSqFt,
-          SearchFormNotifier.maxSqFt);
-      expect(container.read(searchFormProvider).monthlyBudget,
-          SearchFormNotifier.minBudget);
+      expect(
+        container.read(searchFormProvider).requiredSqFt,
+        SearchFormNotifier.maxSqFt,
+      );
+      expect(
+        container.read(searchFormProvider).monthlyBudget,
+        SearchFormNotifier.minBudget,
+      );
     });
 
     test('applyCriteria fills the form (quick start)', () async {
@@ -189,13 +194,16 @@ void main() {
       expect(ok, isTrue);
       expect(container.read(searchFormProvider).toCriteria(), criteria);
 
-      final bad = await container.read(searchFormProvider.notifier)
-          .applyCriteria(const SearchCriteria(
-        cityId: 'gotham',
-        businessTypeId: 'coffee_shop',
-        requiredSqFt: 1,
-        monthlyBudget: 1,
-      ));
+      final bad = await container
+          .read(searchFormProvider.notifier)
+          .applyCriteria(
+            const SearchCriteria(
+              cityId: 'gotham',
+              businessTypeId: 'coffee_shop',
+              requiredSqFt: 1,
+              monthlyBudget: 1,
+            ),
+          );
       expect(bad, isFalse);
     });
   });

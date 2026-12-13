@@ -40,23 +40,23 @@ class FiltersNotifier extends Notifier<FiltersState> {
   FiltersState build() => const FiltersState();
 
   void setMinScore(double value) => state = FiltersState(
-        minScore: value.clamp(0, 100).toDouble(),
-        hideZoningConflicts: state.hideZoningConflicts,
-        maxMonthlyRent: state.maxMonthlyRent,
-      );
+    minScore: value.clamp(0, 100).toDouble(),
+    hideZoningConflicts: state.hideZoningConflicts,
+    maxMonthlyRent: state.maxMonthlyRent,
+  );
 
   void setHideZoningConflicts(bool value) => state = FiltersState(
-        minScore: state.minScore,
-        hideZoningConflicts: value,
-        maxMonthlyRent: state.maxMonthlyRent,
-      );
+    minScore: state.minScore,
+    hideZoningConflicts: value,
+    maxMonthlyRent: state.maxMonthlyRent,
+  );
 
   /// Pass `null` to remove the rent limit.
   void setMaxMonthlyRent(double? value) => state = FiltersState(
-        minScore: state.minScore,
-        hideZoningConflicts: state.hideZoningConflicts,
-        maxMonthlyRent: value,
-      );
+    minScore: state.minScore,
+    hideZoningConflicts: state.hideZoningConflicts,
+    maxMonthlyRent: value,
+  );
 
   void reset() => state = const FiltersState();
 }

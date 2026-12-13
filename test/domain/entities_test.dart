@@ -55,10 +55,16 @@ void main() {
   });
 
   test('driver labels show sign and rounded points', () {
-    const up = SurvivalDriver(factorId: 'a', summary: 'Low competition',
-        points: 6.4);
-    const down = SurvivalDriver(factorId: 'b', summary: 'High rent',
-        points: -3.6);
+    const up = SurvivalDriver(
+      factorId: 'a',
+      summary: 'Low competition',
+      points: 6.4,
+    );
+    const down = SurvivalDriver(
+      factorId: 'b',
+      summary: 'High rent',
+      points: -3.6,
+    );
     expect(up.label, 'Low competition +6 pts');
     expect(down.label, 'High rent −4 pts');
   });

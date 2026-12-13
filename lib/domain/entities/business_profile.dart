@@ -61,8 +61,7 @@ class BusinessProfile {
   final Map<String, double> defaultWeights;
 
   @override
-  bool operator ==(Object other) =>
-      other is BusinessProfile && other.id == id;
+  bool operator ==(Object other) => other is BusinessProfile && other.id == id;
 
   @override
   int get hashCode => id.hashCode;

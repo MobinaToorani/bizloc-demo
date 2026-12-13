@@ -23,7 +23,10 @@ class BizlocLogo extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'biz', style: TextStyle(color: base)),
+                TextSpan(
+                  text: 'biz',
+                  style: TextStyle(color: base),
+                ),
                 const TextSpan(
                   text: 'loc',
                   style: TextStyle(color: BizlocColors.teal),
@@ -78,8 +81,11 @@ class SampleDataBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.science_outlined,
-              size: 14, color: scheme.onTertiaryContainer),
+          Icon(
+            Icons.science_outlined,
+            size: 14,
+            color: scheme.onTertiaryContainer,
+          ),
           const SizedBox(width: 4),
           Text(
             compact ? 'Sample data' : 'Sample data for demonstration',
@@ -101,9 +107,8 @@ class AppFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       child: Wrap(

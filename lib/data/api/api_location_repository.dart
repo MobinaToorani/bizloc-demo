@@ -32,8 +32,7 @@ class ApiLocationRepository implements LocationRepository {
   Future<List<CandidateLocation>> fetchCandidates({
     required String cityId,
     required String businessTypeId,
-  }) =>
-      throw UnimplementedError(
-        'GET $baseUrl/cities/$cityId/candidates?type=$businessTypeId',
-      );
+  }) => throw UnimplementedError(
+    'GET $baseUrl/cities/$cityId/candidates?type=$businessTypeId',
+  );
 }

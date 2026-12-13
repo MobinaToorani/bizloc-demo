@@ -15,11 +15,11 @@ class SearchCriteria {
   /// Encodes the criteria as URL query parameters so results can be
   /// refreshed and shared.
   Map<String, String> toQuery() => {
-        'city': cityId,
-        'type': businessTypeId,
-        'sqft': '$requiredSqFt',
-        'budget': monthlyBudget.round().toString(),
-      };
+    'city': cityId,
+    'type': businessTypeId,
+    'sqft': '$requiredSqFt',
+    'budget': monthlyBudget.round().toString(),
+  };
 
   /// Parses [toQuery] output. Returns `null` if anything is missing.
   static SearchCriteria? fromQuery(Map<String, String> query) {

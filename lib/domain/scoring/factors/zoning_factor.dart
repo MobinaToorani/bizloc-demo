@@ -36,10 +36,12 @@ class ZoningFactor extends ScoreFactor implements ScoreGate {
     }
     return FactorScore(
       score: 0,
-      explanation: '$zone does not allow a ${p.name.toLowerCase()}. '
+      explanation:
+          '$zone does not allow a ${p.name.toLowerCase()}. '
           'The overall score is reduced by 60%.',
       summary: 'Zoning conflict',
-      warning: 'Zoning conflict: $zone does not permit a '
+      warning:
+          'Zoning conflict: $zone does not permit a '
           '${p.name.toLowerCase()}. You would need a variance.',
     );
   }

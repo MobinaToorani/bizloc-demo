@@ -32,11 +32,12 @@ class DensityTrafficFactor extends ScoreFactor {
     final trafficWord = traffic >= 70
         ? 'busy'
         : traffic >= 45
-            ? 'moderate'
-            : 'light';
+        ? 'moderate'
+        : 'light';
     return FactorScore(
       score: score,
-      explanation: '$density residents per sq mi (ideal about $ideal) '
+      explanation:
+          '$density residents per sq mi (ideal about $ideal) '
           'with $trafficWord foot traffic (${traffic.round()}/100).',
       summary: score >= 60 ? 'Good foot traffic' : 'Low foot traffic',
     );

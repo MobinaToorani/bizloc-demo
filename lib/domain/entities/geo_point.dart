@@ -14,7 +14,8 @@ class GeoPoint {
   double distanceMilesTo(GeoPoint other) {
     final dLat = _rad(other.latitude - latitude);
     final dLng = _rad(other.longitude - longitude);
-    final a = math.pow(math.sin(dLat / 2), 2) +
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
         math.cos(_rad(latitude)) *
             math.cos(_rad(other.latitude)) *
             math.pow(math.sin(dLng / 2), 2);

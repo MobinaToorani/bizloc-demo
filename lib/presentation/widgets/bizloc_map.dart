@@ -1,0 +1,418 @@
+import 'dart:math' as math;
+
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme.dart';
+import '../../application/providers.dart';
+import '../../domain/entities/entities.dart';
+
+LatLng _ll(GeoPoint p) => LatLng(p.latitude, p.longitude);
+
+/// OpenStreetMap with score-colored, clustered pins.
+///
+/// * Tapping a pin calls [onSelect].
+/// * When [selectedId] changes and [flyToSelection] is true, the camera
+///   animates to that location.
+/// * The selected location's competitors are drawn as small markers.
+/// * [showDensity] adds a population-density heat layer.
+class BizlocMap extends ConsumerStatefulWidget {
+  const BizlocMap({
+    super.key,
+    required this.locations,
+    required this.fallbackCenter,
+    this.selectedId,
+    this.flyToSelection = true,
+    this.onSelect,
+    this.showDensity = false,
+    this.interactive = true,
+    this.initialZoom,
+    this.fitPadding = const EdgeInsets.all(48),
+  });
+
+  final List<ScoredLocation> locations;
+  final GeoPoint fallbackCenter;
+  final String? selectedId;
+  final bool flyToSelection;
+  final ValueChanged<String>? onSelect;
+  final bool showDensity;
+  final bool interactive;
+  final double? initialZoom;
+
+  /// Padding for the initial fit, e.g. to keep pins clear of a bottom sheet.
+  final EdgeInsets fitPadding;
+
+  @override
+  ConsumerState<BizlocMap> createState() => _BizlocMapState();
+}
+
+class _BizlocMapState extends ConsumerState<BizlocMap>
+    with TickerProviderStateMixin {
+  final _controller = MapController();
+  AnimationController? _flight;
+
+  ScoredLocation? get _selected {
+    for (final l in widget.locations) {
+      if (l.id == widget.selectedId) return l;
+    }
+    return null;
+  }
+
+  @override
+  void didUpdateWidget(BizlocMap old) {
+    super.didUpdateWidget(old);
+    final target = _selected;
+    if (widget.selectedId != old.selectedId &&
+        widget.flyToSelection &&
+        target != null) {
+      _flyTo(_ll(target.location.point), 14.5);
+    }
+  }
+
+  /// Animates center and zoom together (flutter_map has no built-in
+  /// animated move).
+  void _flyTo(LatLng to, double zoom) {
+    final camera = _controller.camera;
+    final latTween = Tween(begin: camera.center.latitude, end: to.latitude);
+    final lngTween = Tween(begin: camera.center.longitude, end: to.longitude);
+    final zoomTween = Tween(
+      begin: camera.zoom,
+      end: math.max(zoom, camera.zoom),
+    );
+    _flight?.dispose();
+    final flight = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _flight = flight;
+    final curve = CurvedAnimation(parent: flight, curve: Curves.easeInOutCubic);
+    flight.addListener(() {
+      _controller.move(
+        LatLng(latTween.evaluate(curve), lngTween.evaluate(curve)),
+        zoomTween.evaluate(curve),
+      );
+    });
+    flight.forward();
+  }
+
+  @override
+  void dispose() {
+    _flight?.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = ref.watch(mapTilesEnabledProvider);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final points = [for (final l in widget.locations) _ll(l.location.point)];
+    final selected = _selected;
+
+    final MapOptions options;
+    if (points.length >= 2) {
+      options = MapOptions(
+        initialCameraFit: CameraFit.bounds(
+          bounds: LatLngBounds.fromPoints(points),
+          padding: widget.fitPadding,
+          maxZoom: 15,
+        ),
+        interactionOptions: _interaction,
+        backgroundColor: dark
+            ? const Color(0xFF1B2733)
+            : const Color(0xFFE8ECEF),
+      );
+    } else {
+      options = MapOptions(
+        initialCenter: points.isEmpty
+            ? _ll(widget.fallbackCenter)
+            : points.first,
+        initialZoom: widget.initialZoom ?? 11,
+        interactionOptions: _interaction,
+        backgroundColor: dark
+            ? const Color(0xFF1B2733)
+            : const Color(0xFFE8ECEF),
+      );
+    }
+
+    return Semantics(
+      label: 'Map of ${widget.locations.length} candidate locations',
+      child: FlutterMap(
+        mapController: _controller,
+        options: options,
+        children: [
+          if (tiles)
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.bizloc.bizloc_demo',
+              maxNativeZoom: 19,
+              tileBuilder: dark ? _darkTiles : null,
+            ),
+          if (widget.showDensity) CircleLayer(circles: _densityCircles()),
+          if (selected != null)
+            MarkerLayer(
+              markers: [
+                for (final c in selected.location.metrics.competitors)
+                  Marker(
+                    point: _ll(c.location),
+                    width: 22,
+                    height: 22,
+                    child: _CompetitorPin(competitor: c),
+                  ),
+              ],
+            ),
+          MarkerClusterLayerWidget(
+            options: MarkerClusterLayerOptions(
+              maxClusterRadius: 26,
+              disableClusteringAtZoom: 13,
+              size: const Size(42, 42),
+              padding: const EdgeInsets.all(60),
+              markers: [
+                for (final l in widget.locations)
+                  Marker(
+                    key: ValueKey(l.id),
+                    point: _ll(l.location.point),
+                    width: l.id == widget.selectedId ? 64 : 54,
+                    height: l.id == widget.selectedId ? 38 : 32,
+                    child: _ScorePin(
+                      scored: l,
+                      selected: l.id == widget.selectedId,
+                    ),
+                  ),
+              ],
+              onMarkerTap: (marker) {
+                final key = marker.key;
+                if (key is ValueKey<String>) widget.onSelect?.call(key.value);
+              },
+              builder: (context, markers) => _ClusterBubble(
+                count: markers.length,
+                bestScore: _bestScore(markers),
+              ),
+            ),
+          ),
+          // OSM tile policy: always attribute. RichAttributionWidget
+          // prefixes the copyright sign.
+          const RichAttributionWidget(
+            showFlutterMapAttribution: false,
+            attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Highest score among a cluster's markers, so clusters keep the color
+  /// of their best location.
+  double _bestScore(List<Marker> markers) {
+    final ids = {
+      for (final m in markers)
+        if (m.key case ValueKey<String>(:final value)) value,
+    };
+    var best = 0.0;
+    for (final l in widget.locations) {
+      if (ids.contains(l.id) && l.overall > best) best = l.overall;
+    }
+    return best;
+  }
+
+  InteractionOptions get _interaction => InteractionOptions(
+    flags: widget.interactive
+        ? InteractiveFlag.all & ~InteractiveFlag.rotate
+        : InteractiveFlag.none,
+  );
+
+  List<CircleMarker> _densityCircles() {
+    if (widget.locations.isEmpty) return const [];
+    final densities = widget.locations.map(
+      (l) => l.location.metrics.densityPerSqMi,
+    );
+    final lo = densities.reduce(math.min);
+    final hi = densities.reduce(math.max);
+    return [
+      for (final l in widget.locations)
+        CircleMarker(
+          point: _ll(l.location.point),
+          radius: 700,
+          useRadiusInMeter: true,
+          color: Color.lerp(
+            BizlocColors.teal.withValues(alpha: 0.10),
+            BizlocColors.amber.withValues(alpha: 0.45),
+            hi > lo
+                ? (l.location.metrics.densityPerSqMi - lo) / (hi - lo)
+                : 0.5,
+          )!,
+        ),
+    ];
+  }
+
+  /// Darkens and desaturates OSM tiles in dark mode.
+  static Widget _darkTiles(BuildContext context, Widget tile, TileImage _) =>
+      ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          -0.55, -0.35, -0.10, 0, 235, //
+          -0.30, -0.60, -0.10, 0, 235, //
+          -0.30, -0.35, -0.35, 0, 240, //
+          0, 0, 0, 1, 0,
+        ]),
+        child: tile,
+      );
+}
+
+/// Score pin: "82 A" in the score color.
+class _ScorePin extends StatelessWidget {
+  const _ScorePin({required this.scored, required this.selected});
+
+  final ScoredLocation scored;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = BizlocColors.forScore(scored.overall);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label:
+          '${scored.location.neighborhood}, ${scored.location.address}. '
+          'Score ${scored.overall.round()}, grade ${scored.grade.letter}',
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? BizlocColors.amber : Colors.white,
+              width: selected ? 3 : 2,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: FittedBox(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '${scored.overall.round()} ${scored.grade.letter}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompetitorPin extends StatelessWidget {
+  const _CompetitorPin({required this.competitor});
+
+  final Competitor competitor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message:
+          '${competitor.name}\n★ ${competitor.rating} '
+          '(${competitor.reviewCount} reviews)',
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF37474F),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+        child: const Icon(Icons.storefront, size: 12, color: Colors.white),
+      ),
+    );
+  }
+}
+
+class _ClusterBubble extends StatelessWidget {
+  const _ClusterBubble({required this.count, required this.bestScore});
+
+  final int count;
+  final double bestScore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label:
+          '$count locations, best score ${bestScore.round()}, '
+          'tap to zoom in',
+      excludeSemantics: true,
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: BizlocColors.navy,
+          shape: BoxShape.circle,
+          border: Border.all(color: BizlocColors.forScore(bestScore), width: 4),
+          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+        ),
+        child: Text(
+          '$count',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Legend for the pin colors.
+class ScoreLegend extends StatelessWidget {
+  const ScoreLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const bands = [
+      ('A', 85.0),
+      ('B', 75.0),
+      ('C', 65.0),
+      ('D', 55.0),
+      ('F', 30.0),
+    ];
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Score',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            for (final (letter, score) in bands) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: BizlocColors.forScore(score),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(letter, style: const TextStyle(fontSize: 12)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

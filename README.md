@@ -1,166 +1,201 @@
-<div align="center">
+# Bizloc demo
 
-# Bizloc: Location Intelligence Demo
+A Flutter prototype of [Bizloc](https://bizlocapp.com), the app that scores
+places to open a business. Pick a city and a kind of business, and it ranks
+individual addresses on eight factors, then estimates how likely a new
+business there is to still be open after one, three and five years.
 
-**Find the perfect spot for your business, scored with data.**
+[Live demo](https://mobinatoorani.github.io/bizloc-demo/) |
+[Source](https://github.com/mobinatoorani/bizloc-demo) |
+Built by Mobina Tooranisama
 
-A Flutter prototype of [Bizloc](https://bizlocapp.com): an app that analyzes potential business locations using demographics, competition, income, crime, zoning, space requirements and AI-estimated survival rates.
-
-[**▶ Live demo**](https://mobinatoorani.github.io/bizloc-demo/) · [Source](https://github.com/mobinatoorani/bizloc-demo) · Built by **Mobina Tooranisama**
-
-![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart)
-![Platforms](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-13A89E)
 [![Deploy](https://github.com/mobinatoorani/bizloc-demo/actions/workflows/deploy.yml/badge.svg)](https://github.com/mobinatoorani/bizloc-demo/actions/workflows/deploy.yml)
 
-</div>
+All numbers in the demo are generated sample data. Houston's neighborhoods are
+tuned by hand so the results look plausible. Real data sources can replace the
+generator without touching the UI or the scoring code; see
+[Swapping in real data](#swapping-in-real-data).
 
-> **About the data:** every number in this demo is generated sample data made to look realistic (Houston neighborhoods are hand-tuned). The architecture is built so real data sources plug in without changing the UI or the scoring engine. See [Roadmap to real data](#roadmap-to-real-data).
+## Why I built it
 
----
-
-## Why I built this
-
-Bizloc's mission is to give entrepreneurs the kind of location analysis that used to require an expensive research firm. I built this demo to show how I would approach the Flutter side of that product: a clear user flow, explainable scoring, and code that is structured to grow from a prototype into a real app.
+Picking a site is the decision a new business can least afford to get wrong,
+and the analysis behind it usually comes from a consultant. I wanted to show
+how I would build the Flutter side of a product that does it instead: a short
+flow from question to ranked answer, scores that explain themselves, and code
+that can grow past a prototype.
 
 ## Screenshots
 
-| Search | Results & map | Location detail |
+| Search | Results and map | Location detail |
 |---|---|---|
 | ![Search](docs/screenshots/search.png) | ![Results](docs/screenshots/results.png) | ![Detail](docs/screenshots/detail.png) |
 
-| Compare locations | Mobile |
+| Compare | Phone |
 |---|---|
-| ![Compare](docs/screenshots/compare.png) | ![Mobile](docs/screenshots/mobile.png) |
+| ![Compare](docs/screenshots/compare.png) | ![Phone](docs/screenshots/mobile.png) |
 
-## Features mapped to Bizloc
+## Bizloc's features, and where they are
 
-Every capability listed on bizlocapp.com is implemented and visible in the app:
-
-| Bizloc promises… | Where it is in the demo |
+| Feature on bizlocapp.com | In the demo |
 |---|---|
-| **City** | City picker on the search screen; Houston, Dallas, Austin, San Antonio, Atlanta |
-| **Type of business** | 8 business types, each with its own customer profile, space needs and scoring weights |
-| **Customer demographics** | Age-band chart and household mix on each location; scored against the business's target customer |
-| **Population density** | On every result card and scored together with foot traffic |
-| **Business competition** | Competitor count within 1 mile, competitors shown on the map, saturation score |
-| **Competitor Google ratings** | List of nearby competitors with star ratings; weak incumbents count as opportunity |
-| **Household income** | Median income on every card, scored against the ideal for the business type |
-| **Square footage requirements** | Space slider (defaults to the typical size per business type), available space and estimated monthly rent per site |
-| **Location score rating** | 0–100 score and A–F grade with a factor-by-factor breakdown that explains *why* |
-| **AI-computed survival rates** | 1-, 3- and 5-year survival estimates compared with the industry baseline, plus the top drivers |
-| **Potential area locations** | "Recommended locations" top picks, every candidate on the interactive map, and a side-by-side compare view |
-| Crime rates & zoning | Safety factor; zoning acts as a hard gate with a clear warning |
+| City | City picker: Houston, Dallas, Austin, San Antonio, Atlanta |
+| Type of business | 8 types, each with its own target customer, typical size and factor weights |
+| Customer demographics | Age and household charts on each site, scored against the business's target customer |
+| Population density | On every result card, scored together with foot traffic |
+| Business competition | Competitors within 1 mile, shown on the map and scored for saturation |
+| Competitor Google ratings | Nearby competitors with star ratings; weak incumbents count in the site's favor |
+| Household income | Median income on every card, scored against the business's ideal range |
+| Square footage | Space slider (starts at the typical size), plus available space and monthly rent per site |
+| Location score | 0 to 100 with an A to F grade and a factor-by-factor breakdown |
+| AI survival rates | 1, 3 and 5-year odds against the industry baseline, with the biggest drivers |
+| Potential locations | Top three picks, every candidate on the map, and a compare view |
+| Crime and zoning | A safety factor, and zoning as a hard gate with a warning |
 
-**Also included:** an "adjust priorities" sheet (rankings re-sort live), filters, compare view with radar chart, a responsive layout for desktop and mobile, dark mode, and a one-tap "Houston coffee shop" quick start.
+You can also change how much each factor matters (the list re-sorts as you
+drag), filter by score and rent, compare up to three sites on a radar chart,
+and switch to dark mode. The "Try Houston coffee shop" button fills the form
+and runs it.
 
 ## How the score works
 
-Each factor is an independent, testable class that returns a 0–100 score and a plain-English explanation:
+Each factor is its own class that returns a score from 0 to 100 and a sentence
+explaining it.
 
-| Factor | Idea |
+| Factor | How it scores |
 |---|---|
-| Customer demographics | How closely the area's age mix matches the business's target customers |
-| Household income | Bell curve around the ideal income for the business (being below the ideal hurts more than being above it) |
-| Business competition | Competitors per 10k residents vs. what the business type can absorb |
-| Competitor ratings | Lower-rated incumbents mean under-served customers |
-| Density & foot traffic | Closeness to the ideal density, blended with foot traffic |
-| Safety | Inverse of the crime index |
-| Space & rent | Estimated monthly rent for the required space vs. budget |
-| Zoning | Pass/fail gate |
+| Customer demographics | How closely the area's age mix matches the business's customers |
+| Household income | A curve around the business's ideal income; falling short costs more than overshooting |
+| Business competition | Competitors per 10,000 residents against what the business type can support |
+| Competitor ratings | Lower-rated competitors mean customers who are not well served |
+| Density and foot traffic | Distance from the ideal density, blended with foot traffic |
+| Safety | The inverse of the crime index |
+| Space and rent | Monthly rent for the space you need against your budget |
+| Zoning | Pass or fail |
 
 ```
-overall = Σ(weightᵢ × scoreᵢ) / Σ weightᵢ     → × 0.4 if zoning fails
+overall = sum(weight_i * score_i) / sum(weight_i), then x 0.4 if zoning fails
 ```
 
-Weights come from each business type (a daycare cares most about safety and families, a coffee shop about foot traffic), and users can adjust them.
+Default weights depend on the business: a daycare weighs safety and families
+most, a coffee shop weighs foot traffic. You can change them on the results
+page.
 
-**Survival estimate:** a logistic model anchored on industry baselines. A location score of 60 returns the industry average, and better locations shift the odds up. It sits behind an interface so a trained ML model can replace it without touching the UI.
+The survival estimate is a logistic model. A location score of 60 returns the
+industry average and better scores raise the odds. It sits behind an interface,
+so a model trained on real openings and closings could replace it without UI
+changes.
+
+## Design
+
+The app should read like a site report, not a dashboard template. The
+typeface is [Overpass](https://overpassfont.org), an open font based on
+Highway Gothic, the lettering on US road signs. On the map and in the top
+picks, scores sit on small square plates like route markers. The palette is navy, teal and one amber for the
+main action. The A to F colors are kept for score data only: pins, rings and
+bars. Sections are separated by rules instead of boxed in cards, and cards are
+used only for things you can pick or compare.
 
 ## Architecture
 
 ```
-presentation  →  application  →  domain  ←  data
- (widgets)       (Riverpod)      (pure Dart)  (mock / API)
+presentation  ->  application  ->  domain  <-  data
+ (widgets)        (Riverpod)      (pure Dart)  (mock / API)
 ```
 
 ```
 lib/
-├── app/            router, theme
-├── domain/         entities, scoring engine, repository interfaces (no Flutter imports)
-├── data/           mock repository (deterministic), API repository stub
-├── application/    Riverpod notifiers: search form, results, weights, compare
-└── presentation/   screens and reusable widgets
+  app/            router, theme
+  domain/         entities, scoring, repository interfaces (no Flutter imports)
+  data/           deterministic mock repository, API repository stub
+  application/    Riverpod notifiers: search form, results, weights, compare
+  presentation/   screens and widgets
 ```
 
-**Design choices worth noting:**
+- New factors (parking, transit, visibility) are one class each, registered
+  in `ScoreFactors.all`.
+- The UI depends on the `LocationRepository` and `SurvivalEstimator`
+  interfaces. Switching from mock data to an API is a provider override.
+- The scoring code has no Flutter dependency, so it is quick to unit test and
+  could run on a server.
+- The mock data is seeded by city, neighborhood and site, so a search always
+  returns the same results on web and mobile.
+- Results are fetched once per search. Moving a priority slider re-scores in
+  memory.
 
-- **Strategy pattern + Open/Closed:** add a factor (parking, transit, visibility) by writing one class.
-- **Dependency inversion:** UI depends on `LocationRepository` and `SurvivalEstimator` interfaces; swapping mock data for live APIs is a one-line provider change.
-- **Pure domain layer:** the scoring engine has no Flutter dependency, so it is fast to unit-test and could run on a server.
-- **Deterministic mock data:** the same search always gives the same results, on web and mobile.
-- **Instant re-ranking:** scoring runs in memory, so moving a priority slider never re-fetches data.
+Stack: Flutter, Dart 3, Riverpod, go_router, flutter_map with OpenStreetMap
+tiles, fl_chart.
 
-**Stack:** Flutter, Dart 3, Riverpod, go_router, flutter_map (OpenStreetMap), fl_chart.
-
-## Run locally
+## Run it
 
 ```bash
 git clone https://github.com/mobinatoorani/bizloc-demo.git
 cd bizloc-demo
 flutter pub get
-flutter run -d chrome          # or an iOS/Android device
-flutter test                   # unit + widget tests
+flutter run -d chrome          # or an iOS or Android device
 ```
 
-No API keys required. Map tiles come from OpenStreetMap.
+No API keys needed.
 
 ## Tests
 
 ```bash
 flutter analyze
-flutter test --coverage        # 100+ unit and widget tests
+flutter test --coverage
+./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-- **Domain:** each factor's range and monotonicity, weights summing to 1, the zoning gate, weight overrides changing the ranking, survival equal to the baseline at a score of 60 and rising with the score.
-- **Data:** the seeded generator is deterministic (locked values) and returns the expected counts.
-- **Application:** changing a weight re-ranks without re-fetching; filters, compare and form state.
-- **Widgets:** the full flow (city picker → business → analyze → recommended locations → detail with all 8 factors), the weight slider re-ordering the list, compare, loading / error + retry / empty states, phone vs. desktop layout, dark mode, and accessibility guidelines (tap targets, labels, contrast).
-- Domain-layer line coverage is about 97%; CI fails below 80%.
+The suite has about 100 unit and widget tests:
 
-## Implementation notes
+- Domain: each factor's range and direction, weights summing to 1, the zoning
+  gate, weight changes re-ranking sites, survival equal to the baseline at a
+  score of 60.
+- Data: the seeded generator returns locked values and the expected counts.
+- Application: changing a weight re-ranks without re-fetching; filters,
+  compare and form state.
+- Widgets: the full flow from city to detail, the weight slider re-ordering
+  the list, compare, loading, error and empty states, phone and desktop
+  layouts, dark mode, and accessibility checks for tap targets, labels and
+  contrast.
 
-- Built on Flutter stable 3.50 with Material from `package:material_ui`. Third-party packages still import the in-SDK Material, so the app wraps them in `MaterialUiCompatibilityBridge` (a migration aid, marked with a scoped lint ignore).
-- `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2 does not compile against 8.4 yet.
-- Search criteria live in the URL (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every results, detail and compare page can be shared or refreshed.
+## Notes
+
+- Built on Flutter 3.50 with Material from `package:material_ui`. Third-party
+  packages still import the SDK's Material, so the app wraps them in
+  `MaterialUiCompatibilityBridge`.
+- `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2
+  does not compile against 8.4 yet.
+- Search criteria live in the URL
+  (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every
+  results, detail and compare page can be shared or reloaded.
 
 ## Deploy
 
-Every push to `main` runs analysis and tests, builds Flutter web, and publishes to **GitHub Pages** via GitHub Actions (`.github/workflows/deploy.yml`).
+Each push to `main` runs analysis and tests, builds the web app with
+`--base-href /bizloc-demo/` and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`).
 
-- Project page: built with `--base-href /bizloc-demo/`
-- Custom domain: add the domain to `web/CNAME`, point DNS at GitHub Pages (CNAME → `mobinatoorani.github.io`), set Settings → Pages → Source to **GitHub Actions**, enable **Enforce HTTPS**, and build with `--base-href /`.
+For a custom domain, put it in `web/CNAME`, point a CNAME record at
+`mobinatoorani.github.io`, set Settings > Pages > Source to GitHub Actions,
+turn on Enforce HTTPS, and build with `--base-href /`.
 
-## Roadmap to real data
+## Swapping in real data
 
-| Demo today | Production source |
+| Demo | Real source |
 |---|---|
-| Generated demographics, income, density | U.S. Census Bureau American Community Survey (ACS) API |
-| Mock competitors and ratings | Google Places API (Nearby Search, ratings, review counts) |
-| Crime index | City open-data portals / FBI Crime Data API |
+| Demographics, income, density | US Census Bureau American Community Survey API |
+| Competitors and ratings | Google Places API (Nearby Search) |
+| Crime index | City open-data portals, FBI Crime Data API |
 | Zoning | Municipal zoning GIS layers |
-| Rent & available space | Commercial listing feeds (e.g. LoopNet / CoStar partnerships) |
-| Logistic survival model | Model trained on business open/close history (state registrations, Places "permanently closed") |
-| In-app scoring | Same domain code, also run on a backend for saved reports |
-
-**Next features:** user accounts and saved searches, PDF location reports, foot-traffic data, side-by-side city comparison, and push alerts when new listings match a saved search.
+| Rent and available space | Commercial listing feeds |
+| Survival model | A model trained on business opening and closing history |
 
 ## Author
 
-**Mobina Tooranisama**: Computer science background with a focus on object-oriented design and algorithms. I build quickly with modern AI-assisted workflows and care about clean, testable code.
+Mobina Tooranisama. Computer science, with most of my coursework in
+object-oriented design and algorithms. I build quickly with AI tools and
+care about clean, testable code.
 
-- GitHub: [@mobinatoorani](https://github.com/mobinatoorani)
+GitHub: [@mobinatoorani](https://github.com/mobinatoorani)
 
----
-
-<sub>Unofficial demo built for an interview with Bizloc. "Bizloc" belongs to its owners. All data shown is sample data.</sub>
+Unofficial demo made for a job interview with Bizloc. "Bizloc" belongs to its
+owners. All data shown is sample data.

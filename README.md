@@ -187,9 +187,6 @@ every deploy:
   `MaterialUiCompatibilityBridge`.
 - `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2
   does not compile against 8.4 yet.
-- The repo includes a `CLAUDE.md` and two project skills in `.claude/`
-  (`/deslopify-design` and `/deslopify-ai`) used to review the UI and copy,
-  plus a setup hook that installs Flutter in Claude Code on the web.
 - Search criteria live in the URL
   (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every
   results, detail and compare page can be shared or reloaded.

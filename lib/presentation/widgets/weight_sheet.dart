@@ -165,8 +165,14 @@ Future<void> showWeightSheet(BuildContext context, BusinessProfile business) {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Material(
-          elevation: 8,
-          borderRadius: BorderRadius.circular(BizlocRadius.sheet),
+          elevation: 1,
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(BizlocRadius.sheet),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
             width: 460,

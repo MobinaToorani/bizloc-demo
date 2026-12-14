@@ -76,7 +76,7 @@ class StarRating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFE5A100);
+    const amber = Color(0xFFB8935A);
     return Semantics(
       label: '${rating.toStringAsFixed(1)} out of 5 stars',
       excludeSemantics: true,

@@ -153,7 +153,7 @@ class _SurvivalRow extends StatelessWidget {
                     TextSpan(
                       text: UiFormat.percent(value),
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
                     ),

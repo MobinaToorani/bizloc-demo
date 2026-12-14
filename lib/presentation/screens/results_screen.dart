@@ -198,7 +198,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                   snap: true,
                   snapSizes: const [0.16, 0.5, 0.94],
                   builder: (context, controller) => Material(
-                    elevation: 12,
+                    elevation: 2,
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(BizlocRadius.sheet),
@@ -534,8 +534,8 @@ class _CompareBar extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final canCompare = ids.length >= CompareNotifier.minItems;
     return Material(
-      elevation: 8,
-      color: scheme.surfaceContainer,
+      color: scheme.surfaceContainerLowest,
+      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
       child: SafeArea(
         top: false,
         child: Padding(

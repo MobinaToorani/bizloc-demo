@@ -281,9 +281,9 @@ class _Section extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      padding: const EdgeInsets.only(top: 24, bottom: 16),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: scheme.onSurface, width: 2)),
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

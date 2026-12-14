@@ -16,14 +16,14 @@ class BizlocLogo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.location_on, color: scheme.secondary, size: 24),
+          Icon(Icons.location_on_outlined, color: scheme.primary, size: 22),
           const SizedBox(width: 2),
           Text(
             'bizloc',
             style: TextStyle(
               color: scheme.onSurface,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.4,
             ),
           ),
@@ -33,7 +33,7 @@ class BizlocLogo extends StatelessWidget {
             style: TextStyle(
               color: scheme.onSurfaceVariant,
               fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],
@@ -55,14 +55,14 @@ class SampleDataBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        border: Border.all(color: scheme.outline),
+        border: Border.all(color: scheme.outlineVariant),
         borderRadius: BorderRadius.circular(BizlocRadius.chip),
       ),
       child: Text(
         compact ? 'Sample data' : 'Sample data for demonstration',
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: scheme.onSurfaceVariant,
         ),
       ),
@@ -79,10 +79,10 @@ class AppFooter extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
+          constraints: const BoxConstraints(maxWidth: 960),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,

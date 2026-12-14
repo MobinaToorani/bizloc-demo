@@ -94,16 +94,16 @@ class _PickRow extends StatelessWidget {
         onTap: onOpen,
         onLongPress: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Row(
             children: [
               SizedBox(
                 width: 28,
                 child: Text(
                   '$place',
-                  style: text.headlineSmall?.copyWith(
-                    color: scheme.secondary,
-                    fontWeight: FontWeight.w800,
+                  style: text.titleLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),

@@ -137,16 +137,13 @@ class _CompareView extends ConsumerWidget {
 
     final rule = BoxDecoration(
       border: Border(
-        top: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
+        top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
     );
     final radar = DecoratedBox(
       decoration: rule,
       child: Padding(
-        padding: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.only(top: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -269,7 +266,7 @@ class _LocationHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 6, color: color),
+          Container(height: 3, color: color),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
             child: Column(

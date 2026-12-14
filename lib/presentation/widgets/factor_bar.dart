@@ -84,13 +84,13 @@ class _FactorTile extends StatelessWidget {
             Expanded(
               child: Text(
                 factor.label,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
             Text(
               '${factor.score.round()}',
               style: TextStyle(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: BizlocColors.forScore(factor.score),
               ),
             ),

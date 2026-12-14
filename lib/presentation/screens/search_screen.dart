@@ -40,9 +40,18 @@ class SearchScreen extends ConsumerWidget {
             _Hero(onQuickStart: () => _quickStart(context, ref)),
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1040),
+                constraints: const BoxConstraints(maxWidth: 960),
                 child: const Padding(
-                  padding: EdgeInsets.fromLTRB(24, 40, 24, 0),
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Divider(),
+                ),
+              ),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 64, 24, 32),
                   child: _SearchForm(),
                 ),
               ),
@@ -64,32 +73,32 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Pick the block before you sign the lease.',
-          style: (wide ? text.displayMedium : text.headlineLarge)?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            height: 1.05,
+          style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
+            color: scheme.onSurface,
+            height: 1.15,
           ),
         ),
         const SizedBox(height: 20),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
+          constraints: const BoxConstraints(maxWidth: 500),
           child: Text(
             'Choose a city and a kind of business. Bizloc ranks individual '
             'addresses on eight factors and estimates how likely a new '
             'business there is to still be open in three years.',
-            style: text.titleMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.86),
-              fontWeight: FontWeight.w400,
-              height: 1.5,
+            style: text.bodyLarge?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontSize: 17,
+              height: 1.6,
             ),
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 32),
         Wrap(
           spacing: 16,
           runSpacing: 12,
@@ -97,49 +106,33 @@ class _Hero extends StatelessWidget {
           children: [
             FilledButton(
               key: const Key('quick-start'),
-              style: FilledButton.styleFrom(
-                backgroundColor: BizlocColors.amber,
-                foregroundColor: BizlocColors.navy,
-              ),
               onPressed: onQuickStart,
               child: const Text('Try Houston coffee shop'),
             ),
             Text(
               'Fills the form and runs it.',
-              style: text.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.72),
-              ),
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
         ),
       ],
     );
 
-    return ColoredBox(
-      color: BizlocColors.navy,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(24, wide ? 64 : 36, 24, 40),
-            child: wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 6, child: copy),
-                      const SizedBox(width: 64),
-                      const Expanded(flex: 4, child: _FactorIndex()),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      copy,
-                      const SizedBox(height: 40),
-                      const _FactorIndex(),
-                    ],
-                  ),
-          ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 960),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(24, wide ? 112 : 48, 24, wide ? 96 : 56),
+          child: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 6, child: copy),
+                    const SizedBox(width: 80),
+                    const Expanded(flex: 4, child: _FactorIndex()),
+                  ],
+                )
+              : copy,
         ),
       ),
     );
@@ -154,7 +147,8 @@ class _FactorIndex extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final rule = BorderSide(color: Colors.white.withValues(alpha: 0.18));
+    final scheme = Theme.of(context).colorScheme;
+    final rule = BorderSide(color: scheme.outlineVariant);
     final rows = [
       for (final f in ScoreFactors.all) f.label,
       '3-year survival odds',
@@ -166,19 +160,16 @@ class _FactorIndex extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Each site is scored on',
-            style: text.titleSmall?.copyWith(color: BizlocColors.amber),
+            'What each site is scored on',
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           for (final label in rows)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(border: Border(top: rule)),
-              child: Text(
-                label,
-                style: text.bodyLarge?.copyWith(color: Colors.white),
-              ),
+              child: Text(label, style: text.bodyMedium),
             ),
         ],
       ),
@@ -201,17 +192,17 @@ class _SearchForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Analyze a location', style: text.headlineMedium),
-        const SizedBox(height: 4),
+        Text('Analyze a location', style: text.headlineSmall),
+        const SizedBox(height: 8),
         Text(
           'Bizloc ranks individual addresses, not whole neighborhoods.',
           style: text.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 40),
         const _StepLabel(number: 1, label: 'City'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         cities.when(
           data: (list) => _CityPicker(
             cities: list,
@@ -221,9 +212,9 @@ class _SearchForm extends ConsumerWidget {
           loading: () => const LinearProgressIndicator(),
           error: (e, _) => Text('Could not load cities: $e'),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 40),
         const _StepLabel(number: 2, label: 'Type of business'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         types.when(
           data: (list) => _BusinessGrid(
             types: list,
@@ -233,11 +224,11 @@ class _SearchForm extends ConsumerWidget {
           loading: () => const LinearProgressIndicator(),
           error: (e, _) => Text('Could not load business types: $e'),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 40),
         const _StepLabel(number: 3, label: 'Space and budget'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _SpaceAndBudget(form: form),
-        const SizedBox(height: 28),
+        const SizedBox(height: 40),
         Row(
           children: [
             Expanded(
@@ -289,8 +280,8 @@ class _StepLabel extends StatelessWidget {
             child: Text(
               '$number',
               style: style?.copyWith(
-                color: scheme.secondary,
-                fontWeight: FontWeight.w800,
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -407,12 +398,14 @@ class _BusinessCard extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         key: Key('business-${type.id}'),
-        color: selected ? accent.withValues(alpha: 0.06) : scheme.surface,
+        color: selected
+            ? scheme.primaryContainer.withValues(alpha: 0.5)
+            : scheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BizlocRadius.card),
           side: BorderSide(
             color: selected ? accent : scheme.outlineVariant,
-            width: selected ? 2 : 1,
+            width: selected ? 1.5 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -420,11 +413,12 @@ class _BusinessCard extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             // Keep the content in place when the border thickens.
-            padding: EdgeInsets.all(selected ? 11 : 12),
+            padding: EdgeInsets.all(selected ? 13.5 : 14),
             child: Row(
               children: [
                 Icon(
                   businessIcon(type.id),
+                  size: 20,
                   color: selected ? accent : scheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
@@ -434,7 +428,7 @@ class _BusinessCard extends StatelessWidget {
                     children: [
                       Text(
                         type.name,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -551,11 +545,11 @@ class _SliderRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
             const SizedBox(width: 8),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
         slider,

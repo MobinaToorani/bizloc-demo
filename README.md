@@ -90,10 +90,14 @@ changes.
 The app should read like a site report, not a dashboard template. The
 typeface is [Overpass](https://overpassfont.org), an open font based on
 Highway Gothic, the lettering on US road signs. On the map and in the top
-picks, scores sit on small square plates like route markers. The palette is navy, teal and one amber for the
-main action. The A to F colors are kept for score data only: pins, rings and
-bars. Sections are separated by rules instead of boxed in cards, and cards are
-used only for things you can pick or compare.
+picks, scores sit on small square plates like route markers.
+
+The palette is muted: a warm off-white page, charcoal text, and one sage-teal
+accent for actions and selection. The map tiles are desaturated so the score
+pins are the only strong color on it. The A to F colors are kept for score
+data only (pins, rings and bars), and each keeps at least 4.5:1 contrast.
+Sections are separated by thin rules and whitespace instead of boxes, and
+cards are used only for things you can pick or compare.
 
 ## Architecture
 

@@ -1,27 +1,39 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand palette used across the app.
+/// Brand palette: muted, so the data carries the color and the chrome stays
+/// quiet. One accent (sage teal) marks actions and selection.
 abstract final class BizlocColors {
-  static const navy = Color(0xFF0E2A47);
-  static const teal = Color(0xFF13A89E);
-  static const amber = Color(0xFFF5A623);
+  /// Primary accent for actions, links and selection.
+  static const accent = Color(0xFF3F6B66);
 
-  /// Third series color for compare charts; readable on light and dark.
-  static const steel = Color(0xFF4F7DB0);
+  /// Muted navy, kept for the splash and the wordmark.
+  static const navy = Color(0xFF2B3A4A);
 
-  /// Darker teal for text and filled controls on light surfaces: brand teal
-  /// is below 4.5:1 contrast there for small text.
-  static const tealOnLight = Color(0xFF0B766E);
+  /// Data series: "this area" in charts and the survival bars.
+  static const teal = Color(0xFF6E9A94);
 
-  /// Dark surfaces are tinted towards the brand navy.
-  static const darkSurface = Color(0xFF0A1A2C);
+  /// Data series: "target" in charts, and warnings.
+  static const amber = Color(0xFFC49A5A);
 
-  // Score scale, chosen to keep at least 3:1 contrast with white text.
-  static const scoreA = Color(0xFF0B8A5E);
-  static const scoreB = Color(0xFF13867E);
-  static const scoreC = Color(0xFFB7791F);
-  static const scoreD = Color(0xFFC2541B);
-  static const scoreF = Color(0xFFB3261E);
+  /// Third series color for compare charts.
+  static const steel = Color(0xFF7C8DA6);
+
+  /// Accent for text and filled controls on light surfaces.
+  static const tealOnLight = accent;
+
+  /// Page background in light mode: a warm off-white.
+  static const paper = Color(0xFFFAFAF8);
+
+  /// Page background in dark mode: a neutral charcoal.
+  static const darkSurface = Color(0xFF16181B);
+
+  // Score scale. Muted, but each keeps at least 4.5:1 with white text
+  // and on the light page.
+  static const scoreA = Color(0xFF4C7559);
+  static const scoreB = Color(0xFF477571);
+  static const scoreC = Color(0xFF8C6D33);
+  static const scoreD = Color(0xFFA05A3B);
+  static const scoreF = Color(0xFF99463F);
 
   /// Color for a 0-100 location score (matches the A-F grade bands).
   static Color forScore(double score) {
@@ -49,49 +61,62 @@ abstract final class BizlocTheme {
   static const _fontFamily = 'Overpass';
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(seedColor: BizlocColors.navy).copyWith(
-      primary: BizlocColors.navy,
-      onPrimary: Colors.white,
-      secondary: BizlocColors.tealOnLight,
-      onSecondary: Colors.white,
-      tertiary: BizlocColors.amber,
-      onTertiary: BizlocColors.navy,
-      surface: Colors.white,
-      onSurface: const Color(0xFF15202B),
-      onSurfaceVariant: const Color(0xFF4A5763),
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: const Color(0xFFF5F7F8),
-      surfaceContainer: const Color(0xFFEFF2F4),
-      surfaceContainerHigh: const Color(0xFFE8ECEF),
-      surfaceContainerHighest: const Color(0xFFE1E6EA),
-      outline: const Color(0xFF7D8A96),
-      outlineVariant: const Color(0xFFD5DCE1),
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: BizlocColors.accent)
+        .copyWith(
+          primary: BizlocColors.accent,
+          onPrimary: Colors.white,
+          primaryContainer: const Color(0xFFE3ECEA),
+          onPrimaryContainer: const Color(0xFF1E3634),
+          secondary: BizlocColors.accent,
+          onSecondary: Colors.white,
+          tertiary: const Color(0xFF8A6A35),
+          onTertiary: Colors.white,
+          tertiaryContainer: const Color(0xFFF2EBDF),
+          onTertiaryContainer: const Color(0xFF4A3A1C),
+          surface: BizlocColors.paper,
+          onSurface: const Color(0xFF23272E),
+          onSurfaceVariant: const Color(0xFF5E6268),
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: const Color(0xFFF4F3F0),
+          surfaceContainer: const Color(0xFFEFEEEA),
+          surfaceContainerHigh: const Color(0xFFE9E7E3),
+          surfaceContainerHighest: const Color(0xFFE2E0DB),
+          outline: const Color(0xFF8E8B85),
+          outlineVariant: const Color(0xFFE3E1DC),
+          inverseSurface: const Color(0xFF2C2F34),
+          onInverseSurface: const Color(0xFFF1EFEA),
+        );
     return _base(scheme);
   }
 
   static ThemeData dark() {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: BizlocColors.navy,
+          seedColor: BizlocColors.accent,
           brightness: Brightness.dark,
         ).copyWith(
-          primary: const Color(0xFF8FD8CF),
-          onPrimary: const Color(0xFF00201D),
-          secondary: const Color(0xFF5FD4C9),
-          onSecondary: const Color(0xFF00201D),
-          tertiary: BizlocColors.amber,
-          onTertiary: BizlocColors.navy,
+          primary: const Color(0xFF93BAB4),
+          onPrimary: const Color(0xFF13211F),
+          primaryContainer: const Color(0xFF2A3B39),
+          onPrimaryContainer: const Color(0xFFD5E5E2),
+          secondary: const Color(0xFF93BAB4),
+          onSecondary: const Color(0xFF13211F),
+          tertiary: const Color(0xFFD2B486),
+          onTertiary: const Color(0xFF2B2213),
+          tertiaryContainer: const Color(0xFF3A3123),
+          onTertiaryContainer: const Color(0xFFEBDDC5),
           surface: BizlocColors.darkSurface,
-          onSurface: const Color(0xFFE6EDF3),
-          onSurfaceVariant: const Color(0xFFA9B6C2),
-          surfaceContainerLowest: const Color(0xFF071422),
-          surfaceContainerLow: const Color(0xFF0F2236),
-          surfaceContainer: const Color(0xFF13283E),
-          surfaceContainerHigh: const Color(0xFF182F47),
-          surfaceContainerHighest: const Color(0xFF1E3651),
-          outline: const Color(0xFF6F8296),
-          outlineVariant: const Color(0xFF2A4058),
+          onSurface: const Color(0xFFE4E2DD),
+          onSurfaceVariant: const Color(0xFFA3A7AD),
+          surfaceContainerLowest: const Color(0xFF111315),
+          surfaceContainerLow: const Color(0xFF1B1E21),
+          surfaceContainer: const Color(0xFF202327),
+          surfaceContainerHigh: const Color(0xFF25292D),
+          surfaceContainerHighest: const Color(0xFF2C3035),
+          outline: const Color(0xFF70757C),
+          outlineVariant: const Color(0xFF2F3338),
+          inverseSurface: const Color(0xFFE4E2DD),
+          onInverseSurface: const Color(0xFF23272E),
         );
     return _base(scheme);
   }
@@ -105,29 +130,37 @@ abstract final class BizlocTheme {
           fontFeatures: tabular,
         );
     return t.copyWith(
-      displayLarge: tune(t.displayLarge, weight: FontWeight.w800, spacing: -1),
+      displayLarge: tune(t.displayLarge, weight: FontWeight.w700, spacing: -1),
       displayMedium: tune(
         t.displayMedium,
-        weight: FontWeight.w800,
+        weight: FontWeight.w700,
         spacing: -0.8,
       ),
       displaySmall: tune(
         t.displaySmall,
-        weight: FontWeight.w800,
+        weight: FontWeight.w700,
         spacing: -0.6,
       ),
-      headlineLarge: tune(t.headlineLarge, weight: FontWeight.w700),
-      headlineMedium: tune(t.headlineMedium, weight: FontWeight.w700),
-      headlineSmall: tune(t.headlineSmall, weight: FontWeight.w700),
-      titleLarge: tune(t.titleLarge, weight: FontWeight.w700),
-      titleMedium: tune(t.titleMedium, weight: FontWeight.w700),
+      headlineLarge: tune(
+        t.headlineLarge,
+        weight: FontWeight.w600,
+        spacing: -0.4,
+      ),
+      headlineMedium: tune(
+        t.headlineMedium,
+        weight: FontWeight.w600,
+        spacing: -0.3,
+      ),
+      headlineSmall: tune(t.headlineSmall, weight: FontWeight.w600),
+      titleLarge: tune(t.titleLarge, weight: FontWeight.w600),
+      titleMedium: tune(t.titleMedium, weight: FontWeight.w600),
       titleSmall: tune(t.titleSmall, weight: FontWeight.w600),
-      bodyLarge: tune(t.bodyLarge),
-      bodyMedium: tune(t.bodyMedium),
+      bodyLarge: tune(t.bodyLarge)?.copyWith(height: 1.55),
+      bodyMedium: tune(t.bodyMedium)?.copyWith(height: 1.5),
       bodySmall: tune(t.bodySmall),
       labelLarge: tune(t.labelLarge, weight: FontWeight.w600),
-      labelMedium: tune(t.labelMedium, weight: FontWeight.w600),
-      labelSmall: tune(t.labelSmall, weight: FontWeight.w600),
+      labelMedium: tune(t.labelMedium, weight: FontWeight.w500),
+      labelSmall: tune(t.labelSmall, weight: FontWeight.w500),
     );
   }
 
@@ -167,12 +200,13 @@ abstract final class BizlocTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
           shape: controlShape,
+          elevation: 0,
           textStyle: const TextStyle(
             fontFamily: _fontFamily,
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
           ),
         ),
       ),
@@ -180,14 +214,28 @@ abstract final class BizlocTheme {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           shape: controlShape,
+          side: BorderSide(color: scheme.outline),
+          foregroundColor: scheme.onSurface,
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(shape: controlShape),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLowest,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(BizlocRadius.control),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(BizlocRadius.control),
+          borderSide: BorderSide(color: scheme.outline.withValues(alpha: 0.6)),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -199,6 +247,24 @@ abstract final class BizlocTheme {
       ),
       sliderTheme: base.sliderTheme.copyWith(
         showValueIndicator: ShowValueIndicator.onDrag,
+        trackHeight: 3,
+        tickMarkShape: SliderTickMarkShape.noTickMark,
+        inactiveTrackColor: scheme.surfaceContainerHighest,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.surfaceContainerHigh,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: BorderRadius.circular(BizlocRadius.chip),
+        ),
+        textStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: scheme.onInverseSurface,
+          fontSize: 12,
+        ),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
     );

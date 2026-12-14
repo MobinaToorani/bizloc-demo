@@ -20,7 +20,7 @@ generator without touching the UI or the scoring code; see
 
 1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/). It
    opens straight onto a coffee shop search in Houston.
-2. The map shows all 59 candidate sites, colored by grade. The top three
+2. The map shows all 59 candidate sites, colored by score. The top three
    picks and the full ranked list sit beside it (in a pull-up sheet on a
    phone); tap a pin or a card to find it on the other side.
 3. Open **Priorities** and drag a slider (try Safety). The list re-sorts as
@@ -66,7 +66,7 @@ that can grow past a prototype.
 | Competitor Google ratings | Nearby competitors with star ratings; weak incumbents count in the site's favor |
 | Household income | Median income on every card, scored against the business's ideal range |
 | Square footage | Space slider (starts at the typical size), plus available space and monthly rent per site |
-| Location score | 0 to 100 with an A to F grade and a factor-by-factor breakdown |
+| Location score | 0 to 100, shown against every other site in the search, with a factor-by-factor breakdown |
 | AI survival rates | 1, 3 and 5-year odds against the industry baseline, with the biggest drivers |
 | Potential locations | Top three picks, every candidate on the map, and a compare view |
 | Crime and zoning | A safety factor, and zoning as a hard gate with a warning |
@@ -114,13 +114,19 @@ instead of loading like pages.
 
 The screens should read like a site report, not a dashboard template. The
 typeface is [Overpass](https://overpassfont.org), an open font based on
-Highway Gothic, the lettering on US road signs. On the map and in the top
-picks, scores sit on small square plates like route markers.
+Highway Gothic, the lettering on US road signs.
 
-The palette is muted: a warm off-white page, charcoal text, and one sage-teal
-accent for actions and selection. The map tiles are desaturated so the score
-pins are the only strong color on it. The A to F colors are kept for score
-data only (pins, rings and bars), and each keeps at least 4.5:1 contrast.
+A score is a number over a short 0 to 100 strip. The strip marks this site in
+its score color and every other site in the same search as a faint tick, so
+you see a 72 next to the 58 other sites it beat or lost to rather than as a
+grade on its own. On the map, scores sit on small plates whose tail points at
+the address.
+
+The palette is muted: a cool near-white page, charcoal text, and one dulled
+road-sign blue for actions and selection. The map tiles are desaturated so
+the score pins are the only strong color on it. Score colors are kept for
+score data only (pins, strips and bars), and each keeps at least 4.5:1
+contrast.
 Sections are separated by thin rules and whitespace instead of boxes, and
 cards are used only for things you can pick or compare.
 
@@ -131,8 +137,8 @@ cards are used only for things you can pick or compare.
 - The ranked list only builds the cards near the screen, so 59 sites scroll
   and re-sort as cheaply as five. Cards still slide to their new places when
   you change priorities.
-- Score rings are drawn static in lists; only the detail screen animates
-  its ring.
+- Score strips are one custom painter each, with no animation, so long
+  lists stay cheap.
 - The web build is compiled to WebAssembly (with a JavaScript fallback for
   older browsers), and only the four font weights in use are bundled.
 

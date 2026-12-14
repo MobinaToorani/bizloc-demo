@@ -16,6 +16,24 @@ tuned by hand so the results look plausible. Real data sources can replace the
 generator without touching the UI or the scoring code; see
 [Swapping in real data](#swapping-in-real-data).
 
+## A two-minute tour
+
+1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/) and
+   press **Try Houston coffee shop**.
+2. The map shows all 59 candidate sites, colored by grade. The top three
+   picks are listed on the right; tap a pin or a card to find it on the
+   other side.
+3. Open **Priorities** and drag a slider (try Safety). The list re-sorts as
+   you drag.
+4. Open a site to see its score breakdown, 1, 3 and 5-year survival odds,
+   nearby competitors and their ratings, rent against your budget, and
+   zoning.
+5. Press the compare button on two or three cards, then **Compare** at the
+   bottom for a side-by-side table and a radar chart.
+
+Every results, detail and compare page has its own URL, so any of them can
+be shared directly.
+
 ## Why I built it
 
 Picking a site is the decision a new business can least afford to get wrong,
@@ -148,7 +166,8 @@ flutter test --coverage
 ./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-The suite has about 100 unit and widget tests:
+The suite has 105 unit and widget tests, and CI runs all of them before
+every deploy:
 
 - Domain: each factor's range and direction, weights summing to 1, the zoning
   gate, weight changes re-ranking sites, survival equal to the baseline at a
@@ -168,6 +187,9 @@ The suite has about 100 unit and widget tests:
   `MaterialUiCompatibilityBridge`.
 - `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2
   does not compile against 8.4 yet.
+- The repo includes a `CLAUDE.md` and two project skills in `.claude/`
+  (`/deslopify-design` and `/deslopify-ai`) used to review the UI and copy,
+  plus a setup hook that installs Flutter in Claude Code on the web.
 - Search criteria live in the URL
   (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every
   results, detail and compare page can be shared or reloaded.

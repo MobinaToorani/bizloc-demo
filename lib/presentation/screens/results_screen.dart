@@ -286,7 +286,7 @@ class _SearchField extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final title = d == null
         ? 'Analyzing locations...'
-        : '${d.business.name} in ${d.city.displayName}';
+        : '${d.business.name} in ${d.city.name}';
     final subtitle =
         '${UiFormat.number(criteria.requiredSqFt)} sq ft, '
         'up to ${UiFormat.money(criteria.monthlyBudget)}/mo';
@@ -407,6 +407,9 @@ class _MapPane extends StatelessWidget {
         Positioned(
           top: overlayTop,
           left: 12,
+          // Bounded on both sides so the controls wrap on narrow screens
+          // instead of running off the edge.
+          right: 12,
           child: Wrap(
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -489,6 +492,7 @@ class _ResultsList extends ConsumerWidget {
     } else {
       final data = results.requireValue;
       final shown = visible.value ?? const <ScoredLocation>[];
+      final cohort = [for (final s in data.ranked) s.overall];
       children = [
         _Summary(data: data, shownCount: shown.length),
         const SizedBox(height: 16),
@@ -504,6 +508,7 @@ class _ResultsList extends ConsumerWidget {
         else ...[
           TopPicksPanel(
             picks: shown.take(3).toList(),
+            cohort: cohort,
             onOpen: onOpen,
             onSelect: onSelect,
           ),
@@ -523,6 +528,7 @@ class _ResultsList extends ConsumerWidget {
               key: Key('location-card-${s.id}'),
               scored: s,
               rank: data.rankOf(s.id),
+              cohort: cohort,
               selected: s.id == selectedId,
               inCompare: compareIds.contains(s.id),
               onTap: () => onSelect(s),

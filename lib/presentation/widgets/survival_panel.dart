@@ -119,7 +119,7 @@ class _SurvivalRow extends StatelessWidget {
                       Container(
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                       TweenAnimationBuilder<double>(
@@ -130,7 +130,7 @@ class _SurvivalRow extends StatelessWidget {
                           width: c.maxWidth * v,
                           decoration: BoxDecoration(
                             color: BizlocColors.teal,
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ),

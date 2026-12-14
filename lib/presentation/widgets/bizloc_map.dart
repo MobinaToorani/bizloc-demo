@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -123,7 +123,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
         interactionOptions: _interaction,
         backgroundColor: dark
             ? const Color(0xFF1E2023)
-            : const Color(0xFFEDECE8),
+            : const Color(0xFFECEEF1),
       );
     } else {
       options = MapOptions(
@@ -134,7 +134,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
         interactionOptions: _interaction,
         backgroundColor: dark
             ? const Color(0xFF1E2023)
-            : const Color(0xFFEDECE8),
+            : const Color(0xFFECEEF1),
       );
     }
 
@@ -166,7 +166,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
             ),
           MarkerClusterLayerWidget(
             options: MarkerClusterLayerOptions(
-              maxClusterRadius: 26,
+              maxClusterRadius: 30,
               disableClusteringAtZoom: 13,
               size: const Size(42, 42),
               padding: const EdgeInsets.all(60),
@@ -175,7 +175,10 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
                   Marker(
                     key: ValueKey(l.id),
                     point: _ll(l.location.point),
-                    width: l.id == widget.selectedId ? 64 : 54,
+                    // The pin sits above its point, with the tail's tip on
+                    // the address.
+                    alignment: Alignment.topCenter,
+                    width: l.id == widget.selectedId ? 44 : 36,
                     height: l.id == widget.selectedId ? 38 : 32,
                     child: _ScorePin(
                       scored: l,
@@ -274,16 +277,22 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
       );
 }
 
-/// Score pin: "82 A" in the score color.
+/// Score pin: the number on a small plate in the score color, with a tail
+/// that points at the address.
 class _ScorePin extends StatelessWidget {
   const _ScorePin({required this.scored, required this.selected});
 
   final ScoredLocation scored;
   final bool selected;
 
+  static const _tail = 6.0;
+
   @override
   Widget build(BuildContext context) {
     final color = BizlocColors.forScore(scored.overall);
+    final edge = selected
+        ? Theme.of(context).colorScheme.onSurface
+        : Colors.white;
     return Semantics(
       button: true,
       selected: selected,
@@ -293,43 +302,76 @@ class _ScorePin extends StatelessWidget {
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(BizlocRadius.chip),
-            border: Border.all(
-              color: selected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Colors.white,
-              width: selected ? 2.5 : 1.5,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1F000000),
-                blurRadius: 3,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: FittedBox(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                '${scored.overall.round()} ${scored.grade.letter}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: edge, width: selected ? 2.5 : 1.5),
+                ),
+                child: FittedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Text(
+                      '${scored.overall.round()}',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: selected ? 17 : 15,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            CustomPaint(
+              size: const Size(12, _tail),
+              painter: _TailPainter(color: color, edge: edge),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _TailPainter extends CustomPainter {
+  const _TailPainter({required this.color, required this.edge});
+
+  final Color color;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawLine(
+      Offset.zero,
+      Offset(size.width / 2, size.height),
+      Paint()
+        ..color = edge
+        ..strokeWidth = 1.2,
+    );
+    canvas.drawLine(
+      Offset(size.width, 0),
+      Offset(size.width / 2, size.height),
+      Paint()
+        ..color = edge
+        ..strokeWidth = 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter old) =>
+      old.color != color || old.edge != edge;
 }
 
 class _CompetitorPin extends StatelessWidget {
@@ -402,42 +444,46 @@ class ScoreLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const bands = [
-      ('A', 85.0),
-      ('B', 75.0),
-      ('C', 65.0),
-      ('D', 55.0),
-      ('F', 30.0),
+      ('80+', 85.0),
+      ('70s', 75.0),
+      ('60s', 65.0),
+      ('50s', 55.0),
+      ('<50', 30.0),
     ];
     final scheme = Theme.of(context).colorScheme;
     return MapPill(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Score',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
-            ),
-          ),
-          for (final (letter, score) in bands) ...[
-            const SizedBox(width: 10),
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: BizlocColors.forScore(score),
-                borderRadius: BorderRadius.circular(2),
+      // Shrinks rather than clips on the narrowest phones.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Score',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface,
               ),
             ),
-            const SizedBox(width: 4),
-            Text(
-              letter,
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-            ),
+            for (final (letter, score) in bands) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: BizlocColors.forScore(score),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                letter,
+                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -460,7 +506,7 @@ class MapPill extends StatelessWidget {
     return Container(
       height: kMapPillHeight,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      alignment: Alignment.center,
+
       decoration: BoxDecoration(
         color: selected
             ? scheme.secondaryContainer
@@ -477,7 +523,9 @@ class MapPill extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // Shrink-wraps the width; a bare alignment would stretch the pill
+      // to fill a bounded parent.
+      child: Align(widthFactor: 1, child: child),
     );
   }
 }
@@ -516,7 +564,8 @@ class MapPillToggle extends StatelessWidget {
           onTap: () => onChanged(!selected),
           child: SizedBox(
             height: 48,
-            child: Center(
+            child: Align(
+              widthFactor: 1,
               child: MapPill(
                 selected: selected,
                 child: Row(

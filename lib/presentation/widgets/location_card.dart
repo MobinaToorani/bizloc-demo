@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
-import 'score_ring.dart';
+import 'score_mark.dart';
 
 /// Fixed card height, so the ranked list can animate re-ordering by
 /// sliding cards to `rank * extent`.
@@ -13,17 +13,18 @@ const double kLocationCardExtent = kLocationCardHeight + kLocationCardGap;
 
 /// Inner padding shared by the card and its skeleton, so both line up.
 const double _pad = 16;
-const double _ringSize = 48;
+const double _markWidth = 44;
 
 /// One candidate site in the ranked list.
 ///
-/// Layout: a header row (score ring, name and address, actions) and a
+/// Layout: a header row (score, name and address, actions) and a
 /// three-column grid of key numbers, all hanging off the same left edge.
 class LocationCard extends StatelessWidget {
   const LocationCard({
     super.key,
     required this.scored,
     required this.rank,
+    this.cohort = const [],
     required this.selected,
     required this.inCompare,
     required this.onTap,
@@ -33,6 +34,9 @@ class LocationCard extends StatelessWidget {
 
   final ScoredLocation scored;
   final int rank;
+
+  /// Scores of every site in the search, for the strip under the score.
+  final List<double> cohort;
   final bool selected;
   final bool inCompare;
   final VoidCallback onTap;
@@ -107,9 +111,12 @@ class LocationCard extends StatelessWidget {
                     child: Row(
                       children: [
                         ExcludeSemantics(
-                          child: ScoreRing(
-                            score: scored.overall,
-                            size: _ringSize,
+                          child: SizedBox(
+                            width: _markWidth,
+                            child: ScoreMark(
+                              score: scored.overall,
+                              cohort: cohort,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -361,11 +368,11 @@ class _LocationCardSkeletonState extends State<LocationCardSkeleton>
             Row(
               children: [
                 Container(
-                  width: _ringSize,
-                  height: _ringSize,
+                  width: _markWidth,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: base,
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(BizlocRadius.chip),
                   ),
                 ),
                 const SizedBox(width: 14),

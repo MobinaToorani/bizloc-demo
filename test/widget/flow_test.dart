@@ -68,7 +68,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('analyze-button')));
     await tester.tap(find.byKey(const Key('analyze-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Restaurant in Austin, TX'), findsOneWidget);
+    expect(find.text('Restaurant in Austin'), findsOneWidget);
     expect(find.text('Recommended locations'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('top-pick-1')));

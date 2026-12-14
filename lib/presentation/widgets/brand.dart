@@ -69,35 +69,3 @@ class SampleDataBadge extends StatelessWidget {
     );
   }
 }
-
-/// Footer with the sample-data notice and attribution.
-class AppFooter extends StatelessWidget {
-  const AppFooter({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              const SampleDataBadge(),
-              Text(
-                'An unofficial demo built with Flutter. '
-                'Map data © OpenStreetMap contributors.',
-                style: style,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

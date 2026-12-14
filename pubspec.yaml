@@ -72,5 +72,3 @@ flutter:
           weight: 600
         - asset: assets/fonts/Overpass-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Overpass-ExtraBold.ttf
-          weight: 800

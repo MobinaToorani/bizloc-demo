@@ -36,8 +36,11 @@ class _FlakyRepository implements LocationRepository {
 
 void main() {
   testWidgets('shows loading skeletons while the search runs', (tester) async {
-    await pumpBizlocApp(tester, repository: const MockLocationRepository());
-    await tester.tap(find.byKey(const Key('quick-start')));
+    await pumpBizlocApp(
+      tester,
+      repository: const MockLocationRepository(),
+      settle: false,
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(LocationCardSkeleton), findsWidgets);
@@ -52,8 +55,6 @@ void main() {
   testWidgets('error state retries and recovers', (tester) async {
     final repo = _FlakyRepository();
     await pumpBizlocApp(tester, repository: repo);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
     expect(find.text('Could not load locations'), findsOneWidget);
 
     repo.failing = false;
@@ -66,8 +67,6 @@ void main() {
     tester,
   ) async {
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(
       tester.element(find.text('Recommended locations')),
@@ -85,17 +84,12 @@ void main() {
     tester,
   ) async {
     await pumpBizlocApp(tester, size: const Size(390, 844));
-    await tester.ensureVisible(find.byKey(const Key('quick-start')));
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
     expect(find.text('Recommended locations'), findsOneWidget);
   });
 
   testWidgets('wide layout shows map and list side by side', (tester) async {
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
     expect(find.byType(DraggableScrollableSheet), findsNothing);
     expect(find.byType(VerticalDivider), findsOneWidget);
   });
@@ -103,7 +97,7 @@ void main() {
   testWidgets('dark mode toggle switches the theme', (tester) async {
     await pumpBizlocApp(tester);
     Brightness brightness() =>
-        Theme.of(tester.element(find.text('Analyze a location'))).brightness;
+        Theme.of(tester.element(find.text('Recommended locations'))).brightness;
     final before = brightness();
     await tester.tap(
       find.byTooltip(
@@ -114,5 +108,20 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(brightness(), isNot(before));
+  });
+
+  testWidgets('ranked list only builds cards near the viewport', (
+    tester,
+  ) async {
+    await pumpBizlocApp(tester);
+    final cards = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('location-card-'),
+    );
+    expect(find.text('All locations (59)'), findsOneWidget);
+    final built = cards.evaluate().length;
+    expect(built, greaterThan(0));
+    expect(built, lessThan(20));
   });
 }

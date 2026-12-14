@@ -3,10 +3,15 @@ import '../domain/entities/entities.dart';
 /// Builds app locations. Search criteria travel in the query string so a
 /// refreshed or shared link restores the same results.
 abstract final class AppRoutes {
-  static const search = '/';
+  /// The "New analysis" screen, shown as a full-screen modal.
+  static const search = '/search';
 
-  static String results(SearchCriteria c) =>
-      Uri(path: '/results', queryParameters: c.toQuery()).toString();
+  /// Home: the map and ranked list for [c], or for the last or default
+  /// search when [c] is null.
+  static String home([SearchCriteria? c]) =>
+      c == null ? '/' : Uri(path: '/', queryParameters: c.toQuery()).toString();
+
+  static String results(SearchCriteria c) => home(c);
 
   static String location(String id, SearchCriteria c) =>
       Uri(path: '/location/$id', queryParameters: c.toQuery()).toString();

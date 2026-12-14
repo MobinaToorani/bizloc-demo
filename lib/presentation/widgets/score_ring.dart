@@ -13,12 +13,17 @@ class ScoreRing extends StatelessWidget {
     this.size = 64,
     this.strokeWidth,
     this.showGrade = true,
+    this.animate = false,
   });
 
   final double score;
   final double size;
   final double? strokeWidth;
   final bool showGrade;
+
+  /// Sweep the ring in from zero. Used once, on the detail screen; lists
+  /// draw it static so scrolling stays cheap.
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +37,7 @@ class ScoreRing extends StatelessWidget {
           'grade ${grade.letter}',
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: score),
+        tween: Tween(begin: animate ? 0 : score, end: score),
         duration: const Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
         builder: (context, value, _) => CustomPaint(

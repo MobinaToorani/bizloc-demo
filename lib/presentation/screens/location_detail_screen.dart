@@ -255,10 +255,7 @@ class _DetailView extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(children: [body, const AppFooter()]),
-            ),
+            child: Padding(padding: const EdgeInsets.all(16), child: body),
           ),
         ),
       ),
@@ -324,7 +321,7 @@ class _HeaderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              ScoreRing(score: scored.overall, size: 112),
+              ScoreRing(score: scored.overall, size: 112, animate: true),
               const SizedBox(width: 20),
               Expanded(
                 child: Column(

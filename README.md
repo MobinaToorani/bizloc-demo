@@ -18,11 +18,11 @@ generator without touching the UI or the scoring code; see
 
 ## A two-minute tour
 
-1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/) and
-   press **Try Houston coffee shop**.
+1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/). It
+   opens straight onto a coffee shop search in Houston.
 2. The map shows all 59 candidate sites, colored by grade. The top three
-   picks are listed on the right; tap a pin or a card to find it on the
-   other side.
+   picks and the full ranked list sit beside it (in a pull-up sheet on a
+   phone); tap a pin or a card to find it on the other side.
 3. Open **Priorities** and drag a slider (try Safety). The list re-sorts as
    you drag.
 4. Open a site to see its score breakdown, 1, 3 and 5-year survival odds,
@@ -30,9 +30,11 @@ generator without touching the UI or the scoring code; see
    zoning.
 5. Press the compare button on two or three cards, then **Compare** at the
    bottom for a side-by-side table and a radar chart.
+6. Tap the search field at the top to start a new analysis: another city,
+   business type, space or budget.
 
-Every results, detail and compare page has its own URL, so any of them can
-be shared directly.
+Every results, detail and compare screen has its own URL, so any of them
+can be shared directly.
 
 ## Why I built it
 
@@ -44,9 +46,9 @@ that can grow past a prototype.
 
 ## Screenshots
 
-| Search | Results and map | Location detail |
+| Map and ranked list | New analysis | Location detail |
 |---|---|---|
-| ![Search](docs/screenshots/search.png) | ![Results](docs/screenshots/results.png) | ![Detail](docs/screenshots/detail.png) |
+| ![Map and ranked list](docs/screenshots/results.png) | ![New analysis](docs/screenshots/search.png) | ![Detail](docs/screenshots/detail.png) |
 
 | Compare | Phone |
 |---|---|
@@ -71,8 +73,7 @@ that can grow past a prototype.
 
 You can also change how much each factor matters (the list re-sorts as you
 drag), filter by score and rent, compare up to three sites on a radar chart,
-and switch to dark mode. The "Try Houston coffee shop" button fills the form
-and runs it.
+and switch to dark mode.
 
 ## How the score works
 
@@ -105,7 +106,13 @@ changes.
 
 ## Design
 
-The app should read like a site report, not a dashboard template. The
+It is built as an app, not a website: there is no landing page. It opens on
+the map and the ranked list, the current search sits in a field at the top
+(tap it to change the search in a full-screen form), and on a phone the list
+is a sheet you pull up over a full-screen map. Screens slide in quickly
+instead of loading like pages.
+
+The screens should read like a site report, not a dashboard template. The
 typeface is [Overpass](https://overpassfont.org), an open font based on
 Highway Gothic, the lettering on US road signs. On the map and in the top
 picks, scores sit on small square plates like route markers.
@@ -116,6 +123,18 @@ pins are the only strong color on it. The A to F colors are kept for score
 data only (pins, rings and bars), and each keeps at least 4.5:1 contrast.
 Sections are separated by thin rules and whitespace instead of boxes, and
 cards are used only for things you can pick or compare.
+
+## Performance
+
+- Results load at once. The mock repository can simulate network latency,
+  but the app runs without it (tests still cover the loading state).
+- The ranked list only builds the cards near the screen, so 59 sites scroll
+  and re-sort as cheaply as five. Cards still slide to their new places when
+  you change priorities.
+- Score rings are drawn static in lists; only the detail screen animates
+  its ring.
+- The web build is compiled to WebAssembly (with a JavaScript fallback for
+  older browsers), and only the four font weights in use are bundled.
 
 ## Architecture
 
@@ -166,7 +185,7 @@ flutter test --coverage
 ./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-The suite has 105 unit and widget tests, and CI runs all of them before
+The suite has 106 unit and widget tests, and CI runs all of them before
 every deploy:
 
 - Domain: each factor's range and direction, weights summing to 1, the zoning
@@ -188,8 +207,8 @@ every deploy:
 - `flutter_map` is pinned to 8.3.x because `flutter_map_marker_cluster` 8.2
   does not compile against 8.4 yet.
 - Search criteria live in the URL
-  (`#/results?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every
-  results, detail and compare page can be shared or reloaded.
+  (`#/?city=houston&type=coffee_shop&sqft=1800&budget=6000`), so every
+  results, detail and compare screen can be shared or reloaded.
 
 ## Deploy
 

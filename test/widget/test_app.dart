@@ -7,7 +7,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 
-/// Pumps the whole app with instant sample data and no map tiles.
+/// Pumps the whole app with instant sample data and no map tiles. The app
+/// opens on the home screen (map and list for the default search).
 Future<void> pumpBizlocApp(
   WidgetTester tester, {
   Size size = const Size(1280, 900),
@@ -15,6 +16,7 @@ Future<void> pumpBizlocApp(
     simulateLatency: false,
   ),
   List<Override> overrides = const [],
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -29,5 +31,5 @@ Future<void> pumpBizlocApp(
       child: const BizlocApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

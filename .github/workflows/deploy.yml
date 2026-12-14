@@ -39,9 +39,10 @@ jobs:
         run: ./tool/check_coverage.sh 80
 
       - name: Build web
-        # For a custom domain, change --base-href to / (see README).
+        # WebAssembly build (skwasm renderer) with a JavaScript fallback for
+        # browsers without WasmGC. For a custom domain, use --base-href /.
         run: |
-          flutter build web --release --base-href /bizloc-demo/
+          flutter build web --release --wasm --base-href /bizloc-demo/
           cp build/web/index.html build/web/404.html
 
       - uses: actions/configure-pages@v6

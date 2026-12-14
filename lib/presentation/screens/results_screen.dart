@@ -25,8 +25,11 @@ import '../widgets/theme_toggle.dart';
 import '../widgets/top_picks_panel.dart';
 import '../widgets/weight_sheet.dart';
 
-/// Map plus ranked list. Side by side at 900 px and wider; on phones the
-/// list is a draggable sheet over a full-screen map.
+/// The app's home: a map and the ranked list of candidate sites.
+///
+/// On wide screens the list sits in a left panel with the search field on
+/// top and the map fills the rest. On phones the map is full screen, the
+/// search field floats over it, and the list is a draggable sheet.
 class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.criteria});
 
@@ -38,16 +41,26 @@ class ResultsScreen extends ConsumerStatefulWidget {
 
 class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   static const wideBreakpoint = 900.0;
+  static const panelWidth = 440.0;
 
-  final _cardKeys = <String, GlobalKey>{};
+  final _listKey = GlobalKey<AnimatedRankedListState>();
   bool _showDensity = false;
-
-  GlobalKey _keyFor(String id) => _cardKeys.putIfAbsent(id, GlobalKey.new);
 
   @override
   void initState() {
     super.initState();
-    // A refreshed or shared link: bring the search form in line with it.
+    _syncForm();
+  }
+
+  @override
+  void didUpdateWidget(ResultsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.criteria != widget.criteria) _syncForm();
+  }
+
+  /// Keeps the search form in line with the results on screen (a shared
+  /// link, a refresh, or the default search).
+  void _syncForm() {
     final criteria = widget.criteria;
     if (criteria != null &&
         ref.read(searchFormProvider).toCriteria() != criteria) {
@@ -65,17 +78,9 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
 
   void _selectFromMap(String id) {
     ref.read(selectionProvider.notifier).select(id, SelectionSource.map);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _cardKeys[id]?.currentContext;
-      if (ctx != null) {
-        Scrollable.ensureVisible(
-          ctx,
-          duration: const Duration(milliseconds: 450),
-          curve: Curves.easeInOutCubic,
-          alignment: 0.1,
-        );
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _listKey.currentState?.reveal(id),
+    );
   }
 
   void _toggleCompare(String id) {
@@ -94,14 +99,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final criteria = widget.criteria;
     if (criteria == null) {
       return Scaffold(
-        appBar: AppBar(title: const BizlocLogo()),
         body: Center(
           child: MessageView(
             icon: Icons.travel_explore,
             title: 'No search yet',
             message: 'Pick a city and a business type to see locations.',
-            actionLabel: 'Start a search',
-            onAction: () => context.go(AppRoutes.search),
+            actionLabel: 'New analysis',
+            onAction: () => context.push(AppRoutes.search),
           ),
         ),
       );
@@ -110,15 +114,17 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final results = ref.watch(resultsProvider(criteria));
     final visible = ref.watch(visibleResultsProvider(criteria));
     final data = results.value;
-    final wide = MediaQuery.sizeOf(context).width >= wideBreakpoint;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= wideBreakpoint;
     final selection = ref.watch(selectionProvider);
     final compareIds = ref.watch(compareProvider);
+    final topInset = MediaQuery.paddingOf(context).top;
 
-    final height = MediaQuery.sizeOf(context).height;
     final map = _MapPane(
       fitPadding: wide
-          ? const EdgeInsets.fromLTRB(48, 72, 48, 48)
-          : EdgeInsets.fromLTRB(32, 72, 32, height * 0.5),
+          ? const EdgeInsets.fromLTRB(56, 72, 56, 56)
+          : EdgeInsets.fromLTRB(32, topInset + 132, 32, size.height * 0.5),
+      overlayTop: wide ? 12 : topInset + 80,
       locations: visible.value ?? const [],
       fallbackCenter: data?.city.center ?? const GeoPoint(29.7604, -95.3698),
       selectedId: selection?.id,
@@ -134,72 +140,79 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       controller: controller,
       selectedId: selection?.id,
       compareIds: compareIds,
-      keyFor: _keyFor,
+      listKey: _listKey,
       onSelect: _selectFromList,
       onOpen: _openDetail,
       onToggleCompare: _toggleCompare,
       showDragHandle: !wide,
     );
 
+    final header = _SearchHeader(data: data, criteria: criteria);
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        leading: context.canPop()
-            ? null
-            : IconButton(
-                tooltip: 'New search',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go(AppRoutes.search),
-              ),
-        title: _ResultsTitle(data: data, criteria: criteria),
-        actions: [
-          if (data != null) ...[
-            _ActionButton(
-              key: const Key('open-weights'),
-              icon: Icons.tune,
-              label: 'Priorities',
-              wide: wide,
-              badge: ref.watch(weightsProvider).isNotEmpty,
-              onPressed: () => showWeightSheet(context, data.business),
-            ),
-            _ActionButton(
-              key: const Key('open-filters'),
-              icon: Icons.filter_list,
-              label: 'Filters',
-              wide: wide,
-              badge: ref.watch(filtersProvider).isActive,
-              onPressed: () => showFiltersSheet(
-                context,
-                data.ranked
-                    .map((s) => s.location.metrics.monthlyRent)
-                    .fold<double>(2000, math.max),
-              ),
-            ),
-          ],
-          const ThemeToggleButton(),
-          const SizedBox(width: 4),
-        ],
-      ),
       body: wide
           ? Row(
               children: [
-                Expanded(child: map),
+                SizedBox(
+                  width: panelWidth,
+                  child: SafeArea(
+                    right: false,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                          child: header,
+                        ),
+                        const Divider(height: 1),
+                        Expanded(child: list(null)),
+                      ],
+                    ),
+                  ),
+                ),
                 const VerticalDivider(width: 1),
-                SizedBox(width: 480, child: list(null)),
+                Expanded(child: map),
               ],
             )
           : Stack(
               children: [
                 Positioned.fill(child: map),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                      child: Material(
+                        color: scheme.surfaceContainerLowest,
+                        elevation: 1,
+                        shadowColor: Colors.black26,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            BizlocRadius.sheet,
+                          ),
+                          side: BorderSide(color: scheme.outlineVariant),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 0, 4),
+                          child: header,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 DraggableScrollableSheet(
                   initialChildSize: 0.5,
                   minChildSize: 0.16,
-                  maxChildSize: 0.94,
+                  maxChildSize: 0.92,
                   snap: true,
-                  snapSizes: const [0.16, 0.5, 0.94],
+                  snapSizes: const [0.16, 0.5, 0.92],
                   builder: (context, controller) => Material(
-                    elevation: 2,
-                    color: Theme.of(context).colorScheme.surface,
+                    elevation: 1,
+                    shadowColor: Colors.black26,
+                    color: scheme.surface,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(BizlocRadius.sheet),
                     ),
@@ -216,8 +229,51 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   }
 }
 
-class _ResultsTitle extends StatelessWidget {
-  const _ResultsTitle({required this.data, required this.criteria});
+/// The current search as a tappable field (opens "New analysis"), plus the
+/// priorities, filters and theme controls.
+class _SearchHeader extends ConsumerWidget {
+  const _SearchHeader({required this.data, required this.criteria});
+
+  final ResultsData? data;
+  final SearchCriteria criteria;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = data;
+    return Row(
+      children: [
+        Expanded(
+          child: _SearchField(data: d, criteria: criteria),
+        ),
+        if (d != null) ...[
+          _HeaderIcon(
+            key: const Key('open-weights'),
+            icon: Icons.tune,
+            label: 'Priorities',
+            badge: ref.watch(weightsProvider).isNotEmpty,
+            onPressed: () => showWeightSheet(context, d.business),
+          ),
+          _HeaderIcon(
+            key: const Key('open-filters'),
+            icon: Icons.filter_list,
+            label: 'Filters',
+            badge: ref.watch(filtersProvider).isActive,
+            onPressed: () => showFiltersSheet(
+              context,
+              d.ranked
+                  .map((s) => s.location.metrics.monthlyRent)
+                  .fold<double>(2000, math.max),
+            ),
+          ),
+        ],
+        const ThemeToggleButton(),
+      ],
+    );
+  }
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.data, required this.criteria});
 
   final ResultsData? data;
   final SearchCriteria criteria;
@@ -226,69 +282,82 @@ class _ResultsTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = data;
     final text = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        Icon(businessIcon(criteria.businessTypeId)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+    final scheme = Theme.of(context).colorScheme;
+    final title = d == null
+        ? 'Analyzing locations...'
+        : '${d.business.name} in ${d.city.displayName}';
+    final subtitle =
+        '${UiFormat.number(criteria.requiredSqFt)} sq ft, '
+        'up to ${UiFormat.money(criteria.monthlyBudget)}/mo';
+    return Semantics(
+      button: true,
+      label: 'Change search. $title, $subtitle',
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('edit-search'),
+        borderRadius: BorderRadius.circular(BizlocRadius.card),
+        onTap: () => context.push(AppRoutes.search),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
             children: [
-              Text(
-                d == null
-                    ? 'Analyzing locations...'
-                    : '${d.business.name} in ${d.city.displayName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleMedium,
+              Icon(
+                businessIcon(criteria.businessTypeId),
+                size: 22,
+                color: scheme.primary,
               ),
-              Text(
-                '${UiFormat.number(criteria.requiredSqFt)} sq ft, '
-                'up to ${UiFormat.money(criteria.monthlyBudget)}/mo',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall,
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              Icon(Icons.expand_more, size: 20, color: scheme.onSurfaceVariant),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
+class _HeaderIcon extends StatelessWidget {
+  const _HeaderIcon({
     super.key,
     required this.icon,
     required this.label,
-    required this.wide,
     required this.badge,
     required this.onPressed,
   });
 
   final IconData icon;
   final String label;
-  final bool wide;
   final bool badge;
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final iconWidget = Badge(isLabelVisible: badge, child: Icon(icon));
-    if (!wide) {
-      return IconButton(tooltip: label, onPressed: onPressed, icon: iconWidget);
-    }
-    return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: iconWidget,
-        label: Text(label),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    tooltip: label,
+    onPressed: onPressed,
+    icon: Badge(isLabelVisible: badge, child: Icon(icon)),
+  );
 }
 
 class _MapPane extends StatelessWidget {
@@ -302,8 +371,10 @@ class _MapPane extends StatelessWidget {
     required this.onToggleDensity,
     required this.onSelect,
     required this.loading,
+    required this.overlayTop,
   });
 
+  final double overlayTop;
   final List<ScoredLocation> locations;
   final GeoPoint fallbackCenter;
   final String? selectedId;
@@ -333,7 +404,7 @@ class _MapPane extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: 12,
+          top: overlayTop,
           left: 12,
           child: Wrap(
             spacing: 8,
@@ -369,7 +440,7 @@ class _ResultsList extends ConsumerWidget {
     required this.controller,
     required this.selectedId,
     required this.compareIds,
-    required this.keyFor,
+    required this.listKey,
     required this.onSelect,
     required this.onOpen,
     required this.onToggleCompare,
@@ -380,7 +451,7 @@ class _ResultsList extends ConsumerWidget {
   final ScrollController? controller;
   final String? selectedId;
   final List<String> compareIds;
-  final GlobalKey Function(String) keyFor;
+  final GlobalKey<AnimatedRankedListState> listKey;
   final ValueChanged<ScoredLocation> onSelect;
   final ValueChanged<ScoredLocation> onOpen;
   final ValueChanged<String> onToggleCompare;
@@ -440,19 +511,13 @@ class _ResultsList extends ConsumerWidget {
             header: true,
             child: Text(
               'All locations (${shown.length})',
-              style: text.titleLarge,
+              style: text.titleMedium,
             ),
           ),
-          Text(
-            'Tap a card to find it on the map.',
-            style: text.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           AnimatedRankedList(
+            key: listKey,
             items: shown,
-            itemKeys: keyFor,
             itemBuilder: (context, s, rank) => LocationCard(
               key: Key('location-card-${s.id}'),
               scored: s,
@@ -465,7 +530,6 @@ class _ResultsList extends ConsumerWidget {
             ),
           ),
         ],
-        const AppFooter(),
       ];
     }
 

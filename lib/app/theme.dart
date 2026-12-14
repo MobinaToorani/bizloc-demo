@@ -260,6 +260,9 @@ abstract final class BizlocTheme {
         trackHeight: 3,
         tickMarkShape: SliderTickMarkShape.noTickMark,
         inactiveTrackColor: scheme.surfaceContainerHighest,
+        // Inset the track by the thumb radius only, so a thumb at either
+        // end lines up with the label above it instead of sitting 24 px in.
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.primary,

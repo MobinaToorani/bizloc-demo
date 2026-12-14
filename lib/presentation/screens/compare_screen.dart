@@ -294,7 +294,13 @@ class _LocationHeader extends StatelessWidget {
                 ),
                 Text('Rank #$rank', style: text.bodySmall),
                 TextButton(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  // Left-aligned with the name and address above; the tap
+                  // area stays 48 px tall.
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 48),
+                    alignment: Alignment.centerLeft,
+                  ),
                   onPressed: onOpen,
                   child: const Text('Details'),
                 ),
@@ -390,8 +396,12 @@ class _CompareTable extends StatelessWidget {
       ),
     ];
 
+    // Labels start flush with the section heading and values end flush
+    // with the section rule.
     Widget cell(String s, {bool best = false, bool header = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      padding: header
+          ? const EdgeInsets.fromLTRB(0, 8, 6, 8)
+          : const EdgeInsets.fromLTRB(6, 8, 0, 8),
       child: Text(
         s,
         textAlign: header ? TextAlign.start : TextAlign.end,
@@ -424,7 +434,7 @@ class _CompareTable extends StatelessWidget {
                 cell('', header: true),
                 for (var i = 0; i < locations.length; i++)
                   Padding(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [

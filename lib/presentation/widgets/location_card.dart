@@ -7,11 +7,18 @@ import 'score_ring.dart';
 
 /// Fixed card height, so the ranked list can animate re-ordering by
 /// sliding cards to `rank * extent`.
-const double kLocationCardHeight = 176;
+const double kLocationCardHeight = 178;
 const double kLocationCardGap = 12;
 const double kLocationCardExtent = kLocationCardHeight + kLocationCardGap;
 
+/// Inner padding shared by the card and its skeleton, so both line up.
+const double _pad = 16;
+const double _ringSize = 48;
+
 /// One candidate site in the ranked list.
+///
+/// Layout: a header row (score ring, name and address, actions) and a
+/// three-column grid of key numbers, all hanging off the same left edge.
 class LocationCard extends StatelessWidget {
   const LocationCard({
     super.key,
@@ -40,6 +47,28 @@ class LocationCard extends StatelessWidget {
     final m = l.metrics;
     final avg = m.averageCompetitorRating;
     final hasWarning = scored.warnings.isNotEmpty;
+    final warnColor = scored.isGated
+        ? BizlocColors.scoreF
+        : BizlocColors.scoreD;
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+
+    final meta = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '#$rank',
+            style: TextStyle(
+              color: scheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          TextSpan(text: '  ${l.address}'),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: muted,
+    );
 
     return Semantics(
       container: true,
@@ -66,117 +95,142 @@ class LocationCard extends StatelessWidget {
           child: SizedBox(
             height: kLocationCardHeight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 6, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // The action buttons carry their own 12 px inset, so the
+              // right padding is smaller to line their icons up with
+              // the grid's right edge.
+              padding: const EdgeInsets.fromLTRB(_pad, _pad - 4, 4, _pad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ExcludeSemantics(
-                    child: Column(
+                  SizedBox(
+                    height: 56,
+                    child: Row(
                       children: [
-                        ScoreRing(score: scored.overall, size: 56),
-                        const SizedBox(height: 8),
-                        Text(
-                          '#$rank',
-                          style: text.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: scheme.onSurfaceVariant,
+                        ExcludeSemantics(
+                          child: ScoreRing(
+                            score: scored.overall,
+                            size: _ringSize,
                           ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: ExcludeSemantics(
+                            child: Tooltip(
+                              message: hasWarning
+                                  ? scored.warnings.join('\n')
+                                  : '',
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(text: l.neighborhood),
+                                        if (hasWarning)
+                                          WidgetSpan(
+                                            alignment:
+                                                PlaceholderAlignment.middle,
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                left: 6,
+                                              ),
+                                              child: Icon(
+                                                Icons.error_outline,
+                                                size: 16,
+                                                color: warnColor,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleMedium,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  meta,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          key: Key('compare-toggle-${scored.id}'),
+                          tooltip: inCompare
+                              ? 'Remove from compare'
+                              : 'Add to compare',
+                          isSelected: inCompare,
+                          onPressed: onToggleCompare,
+                          color: scheme.onSurfaceVariant,
+                          icon: const Icon(Icons.compare_arrows, size: 22),
+                          selectedIcon: Icon(
+                            Icons.check_box,
+                            size: 22,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        IconButton(
+                          key: Key('open-${scored.id}'),
+                          tooltip: 'View details',
+                          onPressed: onOpen,
+                          color: scheme.onSurfaceVariant,
+                          icon: const Icon(Icons.chevron_right, size: 22),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 18),
-                  Expanded(
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(right: _pad - 4),
                     child: ExcludeSemantics(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Expanded(
-                                child: Text(
-                                  l.neighborhood,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.titleMedium,
-                                ),
+                              _Metric(
+                                label: 'People / sq mi',
+                                value: UiFormat.number(m.densityPerSqMi),
                               ),
-                              if (hasWarning)
-                                Tooltip(
-                                  message: scored.warnings.join('\n'),
-                                  child: Icon(
-                                    Icons.info_outline,
-                                    size: 18,
-                                    color: scored.isGated
-                                        ? BizlocColors.scoreF
-                                        : scheme.onSurfaceVariant,
-                                    semanticLabel: 'Warning',
-                                  ),
-                                ),
+                              _Metric(
+                                label: 'Median income',
+                                value: UiFormat.compactMoney(m.medianIncome),
+                              ),
+                              _Metric(
+                                label: 'Competitors',
+                                value: '${m.competitorCount}',
+                                note: avg == null
+                                    ? null
+                                    : 'avg ${avg.toStringAsFixed(1)}',
+                              ),
                             ],
                           ),
-                          Text(
-                            '${l.address}, zoned ${m.zoning.code}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          _Stat(
-                            text:
-                                '${UiFormat.number(m.densityPerSqMi)} people/sq mi'
-                                ', ${UiFormat.compactMoney(m.medianIncome)} '
-                                'median income',
-                          ),
-                          _Stat(
-                            text:
-                                '${m.competitorCount} '
-                                '${m.competitorCount == 1 ? 'competitor' : 'competitors'}'
-                                ' within 1 mi'
-                                '${avg == null ? '' : ', rated ${avg.toStringAsFixed(1)} on avg'}',
-                          ),
-                          _Stat(
-                            text:
-                                '${UiFormat.number(m.availableSqFt)} sq ft'
-                                ', \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
-                                ', ${UiFormat.money(m.monthlyRent)}/mo',
-                          ),
-                          _Stat(
-                            text:
-                                '3-yr survival '
-                                '${UiFormat.percent(scored.survival.threeYear)}'
-                                ' (typical ${UiFormat.percent(scored.survival.baselineThreeYear)})',
-                            strong: true,
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              _Metric(
+                                label: 'Space',
+                                value:
+                                    '${UiFormat.number(m.availableSqFt)} sq ft',
+                              ),
+                              _Metric(
+                                label: 'Rent',
+                                value: '${UiFormat.money(m.monthlyRent)}/mo',
+                              ),
+                              _Metric(
+                                label: '3-yr survival',
+                                value: UiFormat.percent(
+                                  scored.survival.threeYear,
+                                ),
+                                note:
+                                    'typ. ${UiFormat.percent(scored.survival.baselineThreeYear)}',
+                                emphasis: true,
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        key: Key('compare-toggle-${scored.id}'),
-                        tooltip: inCompare
-                            ? 'Remove from compare'
-                            : 'Add to compare',
-                        isSelected: inCompare,
-                        onPressed: onToggleCompare,
-                        icon: const Icon(Icons.compare_arrows),
-                        selectedIcon: Icon(
-                          Icons.check_box_outlined,
-                          color: scheme.primary,
-                        ),
-                      ),
-                      IconButton(
-                        key: Key('open-${scored.id}'),
-                        tooltip: 'View details',
-                        onPressed: onOpen,
-                        icon: const Icon(Icons.chevron_right),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -188,27 +242,64 @@ class LocationCard extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.text, this.strong = false});
+/// One cell of the card's number grid: a small label over a value, with an
+/// optional note after the value. Each cell takes a third of the width, so
+/// the columns line up from card to card.
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.label,
+    required this.value,
+    this.note,
+    this.emphasis = false,
+  });
 
-  final String text;
-  final bool strong;
+  final String label;
+  final String value;
+  final String? note;
+  final bool emphasis;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 3),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 13,
-          height: 1.35,
-          fontWeight: strong ? FontWeight.w500 : FontWeight.w400,
-          color: strong ? scheme.primary : scheme.onSurfaceVariant,
-        ),
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 0.1,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: value),
+                if (note != null)
+                  TextSpan(
+                    text: '  $note',
+                    style: text.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: emphasis ? scheme.primary : scheme.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -247,41 +338,48 @@ class _LocationCardSkeletonState extends State<LocationCardSkeleton>
         borderRadius: BorderRadius.circular(6),
       ),
     );
+    Widget cell() => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [bar(64, 10), bar(48, 14)],
+      ),
+    );
+    final scheme = Theme.of(context).colorScheme;
     return FadeTransition(
       opacity: Tween(begin: 0.45, end: 1.0).animate(_pulse),
-      child: Card(
-        child: SizedBox(
-          height: kLocationCardHeight,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        height: kLocationCardHeight,
+        padding: const EdgeInsets.fromLTRB(_pad, _pad + 4, _pad, _pad),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(BizlocRadius.card),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
                 Container(
-                  width: 62,
-                  height: 62,
+                  width: _ringSize,
+                  height: _ringSize,
                   decoration: BoxDecoration(
                     color: base,
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      bar(140, 16),
-                      bar(200, 10),
-                      const SizedBox(height: 6),
-                      bar(double.infinity, 10),
-                      bar(double.infinity, 10),
-                      bar(180, 10),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [bar(140, 14), bar(190, 10)],
                 ),
               ],
             ),
-          ),
+            const Spacer(),
+            Row(children: [cell(), cell(), cell()]),
+            const SizedBox(height: 4),
+            Row(children: [cell(), cell(), cell()]),
+          ],
         ),
       ),
     );

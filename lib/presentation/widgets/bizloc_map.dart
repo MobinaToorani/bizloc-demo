@@ -408,31 +408,137 @@ class ScoreLegend extends StatelessWidget {
       ('D', 55.0),
       ('F', 30.0),
     ];
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Score',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+    final scheme = Theme.of(context).colorScheme;
+    return MapPill(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Score',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
             ),
-            for (final (letter, score) in bands) ...[
-              const SizedBox(width: 8),
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: BizlocColors.forScore(score),
-                  borderRadius: BorderRadius.circular(2),
+          ),
+          for (final (letter, score) in bands) ...[
+            const SizedBox(width: 10),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: BizlocColors.forScore(score),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              letter,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Height of the controls that float over the map.
+const double kMapPillHeight = 36;
+
+/// The shared look of everything that floats over the map: same height,
+/// surface, border, radius and padding, so a row of them lines up.
+class MapPill extends StatelessWidget {
+  const MapPill({super.key, required this.child, this.selected = false});
+
+  final Widget child;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: kMapPillHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected
+            ? scheme.secondaryContainer
+            : scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(BizlocRadius.card),
+        border: Border.all(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A toggle styled as a [MapPill]. The visible pill is 36 px tall; the tap
+/// area around it is 48 px.
+class MapPillToggle extends StatelessWidget {
+  const MapPillToggle({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onChanged,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final ValueChanged<bool> onChanged;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        toggled: selected,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(!selected),
+          child: SizedBox(
+            height: 48,
+            child: Center(
+              child: MapPill(
+                selected: selected,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(selected ? Icons.check : icon, size: 16, color: color),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: selected
+                            ? scheme.onSurface
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 3),
-              Text(letter, style: const TextStyle(fontSize: 12)),
-            ],
-          ],
+            ),
+          ),
         ),
       ),
     );

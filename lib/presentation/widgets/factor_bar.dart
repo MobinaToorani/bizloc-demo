@@ -75,55 +75,68 @@ class _FactorTile extends StatelessWidget {
     return Theme(
       // Remove ExpansionTile's divider lines.
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-        childrenPadding: const EdgeInsets.fromLTRB(40, 0, 8, 12),
-        leading: Icon(factorIcon(factor.factorId), size: 22),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                factor.label,
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
-            ),
-            Text(
-              '${factor.score.round()}',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: BizlocColors.forScore(factor.score),
-              ),
-            ),
-          ],
+      // Icon, label, numbers and chevron share the first line; the bar runs
+      // the full width under them.
+      child: ListTileTheme(
+        data: const ListTileThemeData(
+          titleAlignment: ListTileTitleAlignment.top,
+          minLeadingWidth: 24,
+          horizontalTitleGap: 16,
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Row(
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(44, 0, 44, 12),
+          leading: Icon(
+            factorIcon(factor.factorId),
+            size: 22,
+            color: scheme.onSurfaceVariant,
+          ),
+          title: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(child: FactorBar(score: factor.score)),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 128,
+              Expanded(
                 child: Text(
-                  '${UiFormat.percent(factor.weight)} weight, '
-                  '+${factor.contribution.round()} pts',
-                  textAlign: TextAlign.end,
+                  factor.label,
                   maxLines: 1,
-                  style: text.bodySmall,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ),
+              Text(
+                '${UiFormat.percent(factor.weight)} weight, '
+                '+${factor.contribution.round()} pts',
+                maxLines: 1,
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              SizedBox(
+                width: 40,
+                child: Text(
+                  '${factor.score.round()}',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: BizlocColors.forScore(factor.score),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],
           ),
-        ),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              factor.explanation,
-              style: text.bodyMedium?.copyWith(color: scheme.onSurface),
-            ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: FactorBar(score: factor.score),
           ),
-        ],
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                factor.explanation,
+                style: text.bodyMedium?.copyWith(color: scheme.onSurface),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

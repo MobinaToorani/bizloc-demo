@@ -14,6 +14,7 @@ import '../../application/weights_notifier.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
 import '../routes.dart';
+import '../widgets/app_panel.dart';
 import '../widgets/bizloc_map.dart';
 import '../widgets/brand.dart';
 import '../widgets/business_icons.dart';
@@ -40,8 +41,8 @@ class ResultsScreen extends ConsumerStatefulWidget {
 }
 
 class _ResultsScreenState extends ConsumerState<ResultsScreen> {
-  static const wideBreakpoint = 900.0;
-  static const panelWidth = 440.0;
+  static const wideBreakpoint = kWideBreakpoint;
+  static const panelWidth = kSidePanelWidth;
 
   final _listKey = GlobalKey<AnimatedRankedListState>();
   bool _showDensity = false;
@@ -408,15 +409,15 @@ class _MapPane extends StatelessWidget {
           left: 12,
           child: Wrap(
             spacing: 8,
-            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const ScoreLegend(),
-              FilterChip(
+              MapPillToggle(
                 key: const Key('density-toggle'),
-                avatar: const Icon(Icons.blur_on, size: 18),
-                label: const Text('Density'),
+                icon: Icons.blur_on,
+                label: 'Density',
                 selected: showDensity,
-                onSelected: (_) => onToggleDensity(),
+                onChanged: (_) => onToggleDensity(),
                 tooltip: 'Show population density',
               ),
             ],

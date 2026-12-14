@@ -1,28 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand palette: muted, so the data carries the color and the chrome stays
-/// quiet. One accent (sage teal) marks actions and selection.
+/// Brand palette. Muted, so the data carries the color and the chrome
+/// stays quiet. The accent is a dulled road-sign blue, to go with the
+/// Highway Gothic lineage of the typeface; neutrals are cool greys, so the
+/// app does not drift into the warm off-white and sage look of generated
+/// sites.
 abstract final class BizlocColors {
   /// Primary accent for actions, links and selection.
-  static const accent = Color(0xFF3F6B66);
+  static const accent = Color(0xFF2F5A85);
 
-  /// Muted navy, kept for the splash and the wordmark.
-  static const navy = Color(0xFF2B3A4A);
+  /// Ink navy, kept for the splash and the wordmark.
+  static const navy = Color(0xFF22344A);
 
   /// Data series: "this area" in charts and the survival bars.
-  static const teal = Color(0xFF6E9A94);
+  static const teal = Color(0xFF6A8DB3);
 
   /// Data series: "target" in charts, and warnings.
   static const amber = Color(0xFFC49A5A);
 
   /// Third series color for compare charts.
-  static const steel = Color(0xFF7C8DA6);
+  static const steel = Color(0xFF6E737B);
 
   /// Accent for text and filled controls on light surfaces.
   static const tealOnLight = accent;
 
-  /// Page background in light mode: a warm off-white.
-  static const paper = Color(0xFFFAFAF8);
+  /// Page background in light mode: a cool, near-white grey.
+  static const paper = Color(0xFFF8F9FA);
 
   /// Page background in dark mode: a neutral charcoal.
   static const darkSurface = Color(0xFF16181B);
@@ -65,8 +68,8 @@ abstract final class BizlocTheme {
         .copyWith(
           primary: BizlocColors.accent,
           onPrimary: Colors.white,
-          primaryContainer: const Color(0xFFE3ECEA),
-          onPrimaryContainer: const Color(0xFF1E3634),
+          primaryContainer: const Color(0xFFE2EAF3),
+          onPrimaryContainer: const Color(0xFF15283D),
           secondary: BizlocColors.accent,
           onSecondary: Colors.white,
           tertiary: const Color(0xFF8A6A35),
@@ -77,14 +80,14 @@ abstract final class BizlocTheme {
           onSurface: const Color(0xFF23272E),
           onSurfaceVariant: const Color(0xFF5E6268),
           surfaceContainerLowest: Colors.white,
-          surfaceContainerLow: const Color(0xFFF4F3F0),
-          surfaceContainer: const Color(0xFFEFEEEA),
-          surfaceContainerHigh: const Color(0xFFE9E7E3),
-          surfaceContainerHighest: const Color(0xFFE2E0DB),
-          outline: const Color(0xFF8E8B85),
-          outlineVariant: const Color(0xFFE3E1DC),
+          surfaceContainerLow: const Color(0xFFF2F4F6),
+          surfaceContainer: const Color(0xFFECEFF2),
+          surfaceContainerHigh: const Color(0xFFE6E9ED),
+          surfaceContainerHighest: const Color(0xFFDFE3E8),
+          outline: const Color(0xFF878D95),
+          outlineVariant: const Color(0xFFDDE1E6),
           inverseSurface: const Color(0xFF2C2F34),
-          onInverseSurface: const Color(0xFFF1EFEA),
+          onInverseSurface: const Color(0xFFEEF1F4),
         );
     return _base(scheme);
   }
@@ -95,18 +98,18 @@ abstract final class BizlocTheme {
           seedColor: BizlocColors.accent,
           brightness: Brightness.dark,
         ).copyWith(
-          primary: const Color(0xFF93BAB4),
-          onPrimary: const Color(0xFF13211F),
-          primaryContainer: const Color(0xFF2A3B39),
-          onPrimaryContainer: const Color(0xFFD5E5E2),
-          secondary: const Color(0xFF93BAB4),
-          onSecondary: const Color(0xFF13211F),
+          primary: const Color(0xFFA3BEDC),
+          onPrimary: const Color(0xFF10202F),
+          primaryContainer: const Color(0xFF263547),
+          onPrimaryContainer: const Color(0xFFD6E3F1),
+          secondary: const Color(0xFFA3BEDC),
+          onSecondary: const Color(0xFF10202F),
           tertiary: const Color(0xFFD2B486),
           onTertiary: const Color(0xFF2B2213),
           tertiaryContainer: const Color(0xFF3A3123),
           onTertiaryContainer: const Color(0xFFEBDDC5),
           surface: BizlocColors.darkSurface,
-          onSurface: const Color(0xFFE4E2DD),
+          onSurface: const Color(0xFFE3E6EA),
           onSurfaceVariant: const Color(0xFFA3A7AD),
           surfaceContainerLowest: const Color(0xFF111315),
           surfaceContainerLow: const Color(0xFF1B1E21),
@@ -115,7 +118,7 @@ abstract final class BizlocTheme {
           surfaceContainerHighest: const Color(0xFF2C3035),
           outline: const Color(0xFF70757C),
           outlineVariant: const Color(0xFF2F3338),
-          inverseSurface: const Color(0xFFE4E2DD),
+          inverseSurface: const Color(0xFFE3E6EA),
           onInverseSurface: const Color(0xFF23272E),
         );
     return _base(scheme);

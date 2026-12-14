@@ -9,7 +9,7 @@ import '../../domain/entities/entities.dart';
 import '../format.dart';
 import '../routes.dart';
 import '../widgets/radar_chart.dart';
-import '../widgets/score_ring.dart';
+import '../widgets/score_mark.dart';
 import '../widgets/state_views.dart';
 import '../widgets/theme_toggle.dart';
 
@@ -200,6 +200,7 @@ class _CompareView extends ConsumerWidget {
               scored: locations[i],
               color: compareColors[i],
               rank: data.rankOf(locations[i].id),
+              cohort: [for (final s in data.ranked) s.overall],
               onOpen: () =>
                   context.push(AppRoutes.location(locations[i].id, criteria)),
               onRemove: () =>
@@ -244,6 +245,7 @@ class _LocationHeader extends StatelessWidget {
     required this.scored,
     required this.color,
     required this.rank,
+    required this.cohort,
     required this.onOpen,
     required this.onRemove,
   });
@@ -251,6 +253,7 @@ class _LocationHeader extends StatelessWidget {
   final ScoredLocation scored;
   final Color color;
   final int rank;
+  final List<double> cohort;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
 
@@ -270,7 +273,7 @@ class _LocationHeader extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    ScoreRing(score: scored.overall, size: 52),
+                    ScoreMark(score: scored.overall, cohort: cohort),
                     const Spacer(),
                     IconButton(
                       tooltip: 'Remove from compare',
@@ -280,18 +283,8 @@ class _LocationHeader extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  scored.location.neighborhood,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium,
-                ),
-                Text(
-                  scored.location.address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall,
-                ),
+                Text(scored.location.neighborhood, style: text.titleMedium),
+                Text(scored.location.address, style: text.bodySmall),
                 Text('Rank #$rank', style: text.bodySmall),
                 TextButton(
                   // Left-aligned with the name and address above; the tap
@@ -445,10 +438,14 @@ class _CompareTable extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Flexible(
-                          child: Text(
-                            locations[i].location.neighborhood,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              locations[i].location.neighborhood,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ],

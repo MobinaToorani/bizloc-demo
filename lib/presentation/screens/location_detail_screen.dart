@@ -13,7 +13,7 @@ import '../widgets/brand.dart';
 import '../widgets/competitor_list.dart';
 import '../widgets/demographics_chart.dart';
 import '../widgets/factor_bar.dart';
-import '../widgets/score_ring.dart';
+import '../widgets/score_mark.dart';
 import '../widgets/state_views.dart';
 import '../widgets/survival_panel.dart';
 import '../widgets/theme_toggle.dart';
@@ -319,29 +319,34 @@ class _HeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Text(l.address, style: text.headlineMedium),
+          Text(
+            '${l.neighborhood}, ${data.city.displayName}',
+            style: text.bodyLarge,
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 24,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
-              ScoreRing(score: scored.overall, size: 112, animate: true),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.address, style: text.headlineMedium),
-                    Text(
-                      '${l.neighborhood}, ${data.city.displayName}',
-                      style: text.bodyLarge,
+              ScoreMark(
+                score: scored.overall,
+                cohort: [for (final s in data.ranked) s.overall],
+                large: true,
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Text(
+                    'Ranked $rank of ${data.ranked.length} '
+                    '${data.business.name.toLowerCase()} sites in '
+                    '${data.city.name}. Each tick is another site.',
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Ranked $rank of ${data.ranked.length} '
-                      '${data.business.name.toLowerCase()} sites in '
-                      '${data.city.name}',
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],

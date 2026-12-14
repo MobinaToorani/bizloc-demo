@@ -3,18 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
-import 'score_ring.dart';
+import 'score_mark.dart';
 
 /// "Recommended locations": the top three picks above the ranked list.
 class TopPicksPanel extends StatelessWidget {
   const TopPicksPanel({
     super.key,
     required this.picks,
+    this.cohort = const [],
     required this.onOpen,
     required this.onSelect,
   });
 
   final List<ScoredLocation> picks;
+
+  /// Scores of every site in the search, for the strip under each score.
+  final List<double> cohort;
   final ValueChanged<ScoredLocation> onOpen;
   final ValueChanged<ScoredLocation> onSelect;
 
@@ -48,6 +52,7 @@ class TopPicksPanel extends StatelessWidget {
                 if (i > 0) const Divider(height: 1),
                 _PickRow(
                   scored: picks[i],
+                  cohort: cohort,
                   place: i + 1,
                   onTap: () => onSelect(picks[i]),
                   onOpen: () => onOpen(picks[i]),
@@ -65,12 +70,14 @@ class _PickRow extends StatelessWidget {
   const _PickRow({
     required this.scored,
     required this.place,
+    required this.cohort,
     required this.onTap,
     required this.onOpen,
   });
 
   final ScoredLocation scored;
   final int place;
+  final List<double> cohort;
   final VoidCallback onTap;
   final VoidCallback onOpen;
 
@@ -120,11 +127,17 @@ class _PickRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      driver == null
-                          ? scored.location.address
-                          : '${scored.location.address}. ${driver.summary}',
+                      scored.location.address,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      driver == null
+                          ? '$survival 3-yr survival'
+                          : '${driver.summary}, $survival 3-yr survival',
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -133,19 +146,7 @@ class _PickRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  ScoreBadge(score: scored.overall, dense: true),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$survival at 3 yrs',
-                    style: text.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+              ScoreMark(score: scored.overall, cohort: cohort),
             ],
           ),
         ),

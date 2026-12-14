@@ -341,7 +341,7 @@ class _CompetitorPin extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message:
-          '${competitor.name}\n★ ${competitor.rating} '
+          '${competitor.name}\n${competitor.rating} stars '
           '(${competitor.reviewCount} reviews)',
       child: Container(
         decoration: BoxDecoration(

@@ -8,7 +8,6 @@ import '../../application/results_notifier.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
 import '../routes.dart';
-import '../widgets/brand.dart';
 import '../widgets/radar_chart.dart';
 import '../widgets/score_ring.dart';
 import '../widgets/state_views.dart';
@@ -108,10 +107,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1100),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(children: [body, const AppFooter()]),
-            ),
+            child: Padding(padding: const EdgeInsets.all(16), child: body),
           ),
         ),
       ),

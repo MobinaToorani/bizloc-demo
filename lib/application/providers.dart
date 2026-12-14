@@ -11,7 +11,7 @@ import '../domain/scoring/survival/survival_estimator.dart';
 /// switching to live data is
 /// `locationRepositoryProvider.overrideWithValue(ApiLocationRepository(...))`.
 final locationRepositoryProvider = Provider<LocationRepository>(
-  (ref) => const MockLocationRepository(),
+  (ref) => const MockLocationRepository(simulateLatency: false),
 );
 
 final survivalEstimatorProvider = Provider<SurvivalEstimator>(

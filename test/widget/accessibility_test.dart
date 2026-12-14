@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'test_app.dart';
 
 void main() {
-  testWidgets('search screen meets tap target and label guidelines', (
+  testWidgets('new analysis screen meets tap target and label guidelines', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await pumpBizlocApp(tester);
+    await tester.tap(find.byKey(const Key('edit-search')));
+    await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
@@ -18,8 +20,6 @@ void main() {
   testWidgets('results screen labels pins, rings and cards', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
     expect(
       find.bySemanticsLabel(RegExp(r'Rank 1, [^\n]*3-year survival \d+%')),
       findsOneWidget,

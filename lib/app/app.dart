@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +15,7 @@ class BizlocApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
+      scrollBehavior: const _AppScrollBehavior(),
       title: 'Bizloc Demo',
       debugShowCheckedModeBanner: false,
       theme: BizlocTheme.light(),
@@ -29,4 +32,18 @@ class BizlocApp extends ConsumerWidget {
           MaterialUiCompatibilityBridge(child: child ?? const SizedBox()),
     );
   }
+}
+
+/// Lets a mouse drag lists and the results sheet the way a finger does, so
+/// the app feels the same in a desktop browser as on a phone.
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
 }

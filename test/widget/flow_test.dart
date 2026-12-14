@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'test_app.dart';
 
 void main() {
-  testWidgets('quick start shows recommended locations', (tester) async {
+  testWidgets('home shows recommended locations for the default search', (
+    tester,
+  ) async {
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
     expect(find.text('Recommended locations'), findsOneWidget);
     expect(find.textContaining('Coffee shop in Houston'), findsOneWidget);
 
@@ -25,8 +25,6 @@ void main() {
     tester,
   ) async {
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
 
     final toggles = find.byWidgetPredicate(
       (w) =>
@@ -53,8 +51,10 @@ void main() {
   ) async {
     await pumpBizlocApp(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('city-picker')));
+    await tester.tap(find.byKey(const Key('edit-search')));
     await tester.pumpAndSettle();
+    expect(find.text('New analysis'), findsOneWidget);
+
     await tester.tap(find.byKey(const Key('city-picker')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Austin, TX').last);
@@ -84,8 +84,6 @@ void main() {
     tester,
   ) async {
     await pumpBizlocApp(tester);
-    await tester.tap(find.byKey(const Key('quick-start')));
-    await tester.pumpAndSettle();
 
     List<String> topPickTexts() => [
       for (final e
@@ -97,23 +95,32 @@ void main() {
               .evaluate())
         (e.widget as Text).data ?? '',
     ];
-    double cardTop(String id) =>
-        tester.getTopLeft(find.byKey(Key('location-card-$id'))).dy;
+    // The list only builds cards near the viewport, so compare the order
+    // of the cards that are on screen, top to bottom.
+    List<String> builtCardOrder() {
+      final cards = find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('location-card-'),
+          )
+          .evaluate()
+          .toList();
+      cards.sort(
+        (a, b) => tester
+            .getTopLeft(find.byWidget(a.widget))
+            .dy
+            .compareTo(tester.getTopLeft(find.byWidget(b.widget)).dy),
+      );
+      return [
+        for (final e in cards.take(5))
+          (e.widget.key! as ValueKey<String>).value.substring(14),
+      ];
+    }
 
     final before = topPickTexts();
-    final rankedIds = <String>[
-      for (final e
-          in find
-              .byWidgetPredicate(
-                (w) =>
-                    w.key is ValueKey<String> &&
-                    (w.key! as ValueKey<String>).value.startsWith(
-                      'location-card-',
-                    ),
-              )
-              .evaluate())
-        (e.widget.key! as ValueKey<String>).value.substring(14),
-    ]..sort((a, b) => cardTop(a).compareTo(cardTop(b)));
+    final orderBefore = builtCardOrder();
+    expect(orderBefore, hasLength(5));
 
     await tester.tap(find.byKey(const Key('open-weights')));
     await tester.pumpAndSettle();
@@ -124,9 +131,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(topPickTexts(), isNot(equals(before)));
-    final after = [...rankedIds]
-      ..sort((a, b) => cardTop(a).compareTo(cardTop(b)));
-    expect(after, isNot(equals(rankedIds)));
+    expect(builtCardOrder(), isNot(equals(orderBefore)));
 
     await tester.tap(find.byKey(const Key('reset-weights')));
     await tester.pumpAndSettle();

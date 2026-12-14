@@ -6,179 +6,23 @@ import '../../app/theme.dart';
 import '../../application/providers.dart';
 import '../../application/search_form_notifier.dart';
 import '../../domain/entities/entities.dart';
-import '../../domain/scoring/factors/factors.dart';
 import '../format.dart';
 import '../routes.dart';
-import '../widgets/brand.dart';
 import '../widgets/business_icons.dart';
-import '../widgets/theme_toggle.dart';
 
-/// Landing page and search form.
+/// "New analysis": pick a city, a business type, space and budget. Opens
+/// as a full-screen modal over the map; "Show locations" replaces the
+/// results underneath.
 class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
 
-  Future<void> _quickStart(BuildContext context, WidgetRef ref) async {
-    const criteria = SearchFormNotifier.quickStartCriteria;
-    final ok = await ref
-        .read(searchFormProvider.notifier)
-        .applyCriteria(criteria);
-    if (ok && context.mounted) {
-      await context.push(AppRoutes.results(criteria));
+  void _close(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home());
     }
   }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const BizlocLogo(),
-        actions: const [ThemeToggleButton(), SizedBox(width: 8)],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _Hero(onQuickStart: () => _quickStart(context, ref)),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: Divider(),
-                ),
-              ),
-            ),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(24, 64, 24, 32),
-                  child: _SearchForm(),
-                ),
-              ),
-            ),
-            const AppFooter(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.onQuickStart});
-
-  final VoidCallback onQuickStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Pick the block before you sign the lease.',
-          style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
-            color: scheme.onSurface,
-            height: 1.15,
-          ),
-        ),
-        const SizedBox(height: 20),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
-          child: Text(
-            'Choose a city and a kind of business. Bizloc ranks individual '
-            'addresses on eight factors and estimates how likely a new '
-            'business there is to still be open in three years.',
-            style: text.bodyLarge?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontSize: 17,
-              height: 1.6,
-            ),
-          ),
-        ),
-        const SizedBox(height: 32),
-        Wrap(
-          spacing: 16,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FilledButton(
-              key: const Key('quick-start'),
-              onPressed: onQuickStart,
-              child: const Text('Try Houston coffee shop'),
-            ),
-            Text(
-              'Fills the form and runs it.',
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 960),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(24, wide ? 112 : 48, 24, wide ? 96 : 56),
-          child: wide
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 6, child: copy),
-                    const SizedBox(width: 80),
-                    const Expanded(flex: 4, child: _FactorIndex()),
-                  ],
-                )
-              : copy,
-        ),
-      ),
-    );
-  }
-}
-
-/// The real list of what gets scored, read from the factor registry, so
-/// the landing page shows the method instead of a made-up result.
-class _FactorIndex extends StatelessWidget {
-  const _FactorIndex();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final rule = BorderSide(color: scheme.outlineVariant);
-    final rows = [
-      for (final f in ScoreFactors.all) f.label,
-      '3-year survival odds',
-    ];
-    return Semantics(
-      label: 'Each site is scored on ${rows.join(', ')}.',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'What each site is scored on',
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 12),
-          for (final label in rows)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: BoxDecoration(border: Border(top: rule)),
-              child: Text(label, style: text.bodyMedium),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchForm extends ConsumerWidget {
-  const _SearchForm();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,72 +31,100 @@ class _SearchForm extends ConsumerWidget {
     final cities = ref.watch(citiesProvider);
     final types = ref.watch(businessTypesProvider);
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final criteria = form.toCriteria();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Analyze a location', style: text.headlineSmall),
-        const SizedBox(height: 8),
-        Text(
-          'Bizloc ranks individual addresses, not whole neighborhoods.',
-          style: text.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Close',
+          icon: const Icon(Icons.close),
+          onPressed: () => _close(context),
         ),
-        const SizedBox(height: 40),
-        const _StepLabel(number: 1, label: 'City'),
-        const SizedBox(height: 12),
-        cities.when(
-          data: (list) => _CityPicker(
-            cities: list,
-            selected: form.city,
-            onSelected: notifier.selectCity,
-          ),
-          loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text('Could not load cities: $e'),
-        ),
-        const SizedBox(height: 40),
-        const _StepLabel(number: 2, label: 'Type of business'),
-        const SizedBox(height: 12),
-        types.when(
-          data: (list) => _BusinessGrid(
-            types: list,
-            selected: form.business,
-            onSelected: notifier.selectBusiness,
-          ),
-          loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text('Could not load business types: $e'),
-        ),
-        const SizedBox(height: 40),
-        const _StepLabel(number: 3, label: 'Space and budget'),
-        const SizedBox(height: 12),
-        _SpaceAndBudget(form: form),
-        const SizedBox(height: 40),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                key: const Key('analyze-button'),
-                onPressed: criteria == null
-                    ? null
-                    : () => context.push(AppRoutes.results(criteria)),
-                icon: const Icon(Icons.arrow_forward),
-                iconAlignment: IconAlignment.end,
-                label: const Text('Analyze locations'),
+        title: const Text('New analysis'),
+      ),
+      body: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _StepLabel(number: 1, label: 'City'),
+                  const SizedBox(height: 12),
+                  cities.when(
+                    data: (list) => _CityPicker(
+                      cities: list,
+                      selected: form.city,
+                      onSelected: notifier.selectCity,
+                    ),
+                    loading: () => const LinearProgressIndicator(),
+                    error: (e, _) => Text('Could not load cities: $e'),
+                  ),
+                  const SizedBox(height: 32),
+                  const _StepLabel(number: 2, label: 'Type of business'),
+                  const SizedBox(height: 12),
+                  types.when(
+                    data: (list) => _BusinessGrid(
+                      types: list,
+                      selected: form.business,
+                      onSelected: notifier.selectBusiness,
+                    ),
+                    loading: () => const LinearProgressIndicator(),
+                    error: (e, _) => Text('Could not load business types: $e'),
+                  ),
+                  const SizedBox(height: 32),
+                  const _StepLabel(number: 3, label: 'Space and budget'),
+                  const SizedBox(height: 12),
+                  _SpaceAndBudget(form: form),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-        if (criteria == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Pick a city and a business type to continue.',
-              style: text.bodySmall,
+      ),
+      bottomNavigationBar: Material(
+        color: scheme.surface,
+        shape: Border(top: BorderSide(color: scheme.outlineVariant)),
+        child: SafeArea(
+          top: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton(
+                      key: const Key('analyze-button'),
+                      onPressed: criteria == null
+                          ? null
+                          : () => context.go(AppRoutes.home(criteria)),
+                      child: const Text('Show locations'),
+                    ),
+                    if (criteria == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Pick a city and a business type to continue.',
+                          textAlign: TextAlign.center,
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
@@ -348,11 +220,7 @@ class _BusinessGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 720
-            ? 4
-            : constraints.maxWidth >= 420
-            ? 3
-            : 2;
+        final columns = constraints.maxWidth >= 560 ? 3 : 2;
         const spacing = 12.0;
         final width =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -466,7 +334,7 @@ class _SpaceAndBudget extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(left: 24),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

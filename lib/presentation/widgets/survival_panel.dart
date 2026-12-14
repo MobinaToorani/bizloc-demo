@@ -68,10 +68,10 @@ class SurvivalPanel extends StatelessWidget {
           ),
         const SizedBox(height: 12),
         Text(
-          'Estimated by a transparent logistic model anchored on illustrative '
-          'industry baselines: a score of 60 equals the industry average. '
-          'In production a model trained on real business open/close '
-          'records would replace it.',
+          'A logistic model turns the location score into these odds, using '
+          'sample industry baselines: a score of 60 matches the industry '
+          'average. A real version would be trained on business opening and '
+          'closing records.',
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
@@ -153,7 +153,7 @@ class _SurvivalRow extends StatelessWidget {
                     TextSpan(
                       text: UiFormat.percent(value),
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
                     ),

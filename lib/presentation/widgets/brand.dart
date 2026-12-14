@@ -4,56 +4,36 @@ import '../../app/theme.dart';
 
 /// The "bizloc" wordmark with a pin, used in app bars.
 class BizlocLogo extends StatelessWidget {
-  const BizlocLogo({super.key, this.onDark = false});
-
-  final bool onDark;
+  const BizlocLogo({super.key});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final base = onDark ? Colors.white : scheme.onSurface;
     return Semantics(
       label: 'Bizloc demo',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.location_on, color: BizlocColors.teal, size: 26),
-          const SizedBox(width: 4),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: 'biz',
-                  style: TextStyle(color: base),
-                ),
-                const TextSpan(
-                  text: 'loc',
-                  style: TextStyle(color: BizlocColors.teal),
-                ),
-              ],
-            ),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.2,
+          Icon(Icons.location_on_outlined, color: scheme.primary, size: 22),
+          const SizedBox(width: 2),
+          Text(
+            'bizloc',
+            style: TextStyle(
+              color: scheme.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: BizlocColors.amber,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: const Text(
-              'DEMO',
-              style: TextStyle(
-                color: BizlocColors.navy,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
-              ),
+          Text(
+            'demo',
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],
@@ -62,8 +42,8 @@ class BizlocLogo extends StatelessWidget {
   }
 }
 
-/// Small label that marks data as illustrative. Shown in footers and on
-/// the detail screen so mock data is never presented as real.
+/// Marks data as illustrative. Shown in footers and on the detail screen
+/// so mock data is never presented as real.
 class SampleDataBadge extends StatelessWidget {
   const SampleDataBadge({super.key, this.compact = false});
 
@@ -73,31 +53,18 @@ class SampleDataBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(BizlocRadius.chip),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.science_outlined,
-            size: 14,
-            color: scheme.onTertiaryContainer,
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              compact ? 'Sample data' : 'Sample data for demonstration',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: scheme.onTertiaryContainer,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        compact ? 'Sample data' : 'Sample data for demonstration',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: scheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -112,21 +79,24 @@ class AppFooter extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        runSpacing: 8,
-        children: [
-          const SampleDataBadge(),
-          Text(
-            'Unofficial demo built with Flutter. '
-            'Map data © OpenStreetMap contributors.',
-            style: style,
-            textAlign: TextAlign.center,
+      padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              const SampleDataBadge(),
+              Text(
+                'An unofficial demo built with Flutter. '
+                'Map data © OpenStreetMap contributors.',
+                style: style,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

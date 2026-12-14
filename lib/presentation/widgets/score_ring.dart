@@ -25,7 +25,7 @@ class ScoreRing extends StatelessWidget {
     final grade = Grade.forScore(score);
     final color = BizlocColors.forScore(score);
     final track = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final stroke = strokeWidth ?? size * 0.1;
+    final stroke = strokeWidth ?? size * 0.055;
     return Semantics(
       label:
           'Location score ${score.round()} out of 100, '
@@ -53,17 +53,17 @@ class ScoreRing extends StatelessWidget {
                     '${value.round()}',
                     style: TextStyle(
                       fontSize: size * 0.3,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       height: 1,
                     ),
                   ),
                   if (showGrade && size >= 48)
                     Text(
-                      'Grade ${grade.letter}',
+                      grade.letter,
                       style: TextStyle(
-                        fontSize: math.max(9, size * 0.13),
-                        fontWeight: FontWeight.w700,
-                        color: color,
+                        fontSize: math.max(10, size * 0.16),
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.3,
                       ),
                     ),
@@ -98,7 +98,7 @@ class _RingPainter extends CustomPainter {
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.butt;
     canvas.drawArc(rect, 0, 2 * math.pi, false, base..color = track);
     canvas.drawArc(
       rect,
@@ -134,13 +134,13 @@ class ScoreBadge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: BizlocColors.forScore(score),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(BizlocRadius.chip),
         ),
         child: Text(
           '${score.round()} ${grade.letter}',
           style: TextStyle(
             color: Colors.white,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             fontSize: dense ? 12 : 14,
           ),
         ),

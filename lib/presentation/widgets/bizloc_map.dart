@@ -122,8 +122,8 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
         ),
         interactionOptions: _interaction,
         backgroundColor: dark
-            ? const Color(0xFF1B2733)
-            : const Color(0xFFE8ECEF),
+            ? const Color(0xFF1E2023)
+            : const Color(0xFFEDECE8),
       );
     } else {
       options = MapOptions(
@@ -133,8 +133,8 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
         initialZoom: widget.initialZoom ?? 11,
         interactionOptions: _interaction,
         backgroundColor: dark
-            ? const Color(0xFF1B2733)
-            : const Color(0xFFE8ECEF),
+            ? const Color(0xFF1E2023)
+            : const Color(0xFFEDECE8),
       );
     }
 
@@ -149,7 +149,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.bizloc.bizloc_demo',
               maxNativeZoom: 19,
-              tileBuilder: dark ? _darkTiles : null,
+              tileBuilder: dark ? _darkTiles : _lightTiles,
             ),
           if (widget.showDensity) CircleLayer(circles: _densityCircles()),
           if (selected != null)
@@ -238,8 +238,8 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
           radius: 700,
           useRadiusInMeter: true,
           color: Color.lerp(
-            BizlocColors.teal.withValues(alpha: 0.10),
-            BizlocColors.amber.withValues(alpha: 0.45),
+            BizlocColors.accent.withValues(alpha: 0.06),
+            BizlocColors.accent.withValues(alpha: 0.38),
             hi > lo
                 ? (l.location.metrics.densityPerSqMi - lo) / (hi - lo)
                 : 0.5,
@@ -248,13 +248,26 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
     ];
   }
 
-  /// Darkens and desaturates OSM tiles in dark mode.
+  /// Near-grayscale, slightly lifted OSM tiles so the score pins are the
+  /// only strong color on the map.
+  static Widget _lightTiles(BuildContext context, Widget tile, TileImage _) =>
+      ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          0.300, 0.470, 0.050, 0, 30, //
+          0.230, 0.540, 0.050, 0, 30, //
+          0.230, 0.470, 0.120, 0, 28, //
+          0, 0, 0, 1, 0,
+        ]),
+        child: tile,
+      );
+
+  /// Inverted grayscale tiles for dark mode.
   static Widget _darkTiles(BuildContext context, Widget tile, TileImage _) =>
       ColorFiltered(
         colorFilter: const ColorFilter.matrix([
-          -0.55, -0.35, -0.10, 0, 235, //
-          -0.30, -0.60, -0.10, 0, 235, //
-          -0.30, -0.35, -0.35, 0, 240, //
+          -0.153, -0.515, -0.052, 0, 205, //
+          -0.153, -0.515, -0.052, 0, 207, //
+          -0.153, -0.515, -0.052, 0, 210, //
           0, 0, 0, 1, 0,
         ]),
         child: tile,
@@ -285,16 +298,18 @@ class _ScorePin extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(BizlocRadius.chip),
             border: Border.all(
-              color: selected ? BizlocColors.amber : Colors.white,
-              width: selected ? 3 : 2,
+              color: selected
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Colors.white,
+              width: selected ? 2.5 : 1.5,
             ),
             boxShadow: const [
               BoxShadow(
-                color: Colors.black26,
-                blurRadius: 4,
-                offset: Offset(0, 2),
+                color: Color(0x1F000000),
+                blurRadius: 3,
+                offset: Offset(0, 1),
               ),
             ],
           ),
@@ -305,7 +320,7 @@ class _ScorePin extends StatelessWidget {
                 '${scored.overall.round()} ${scored.grade.letter}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
@@ -330,7 +345,7 @@ class _CompetitorPin extends StatelessWidget {
           '(${competitor.reviewCount} reviews)',
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF37474F),
+          color: const Color(0xFF5E6268),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 1.5),
         ),
@@ -348,6 +363,7 @@ class _ClusterBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label:
           '$count locations, best score ${bestScore.round()}, '
@@ -356,16 +372,22 @@ class _ClusterBubble extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: BizlocColors.navy,
+          color: scheme.surfaceContainerLowest,
           shape: BoxShape.circle,
-          border: Border.all(color: BizlocColors.forScore(bestScore), width: 4),
-          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+          border: Border.all(color: BizlocColors.forScore(bestScore), width: 2),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1F000000),
+              blurRadius: 3,
+              offset: Offset(0, 1),
+            ),
+          ],
         ),
         child: Text(
           '$count',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
+          style: TextStyle(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -387,7 +409,7 @@ class ScoreLegend extends StatelessWidget {
       ('F', 30.0),
     ];
     return Card(
-      elevation: 2,
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Row(
@@ -395,7 +417,7 @@ class ScoreLegend extends StatelessWidget {
           children: [
             const Text(
               'Score',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
             for (final (letter, score) in bands) ...[
               const SizedBox(width: 8),
@@ -404,7 +426,7 @@ class ScoreLegend extends StatelessWidget {
                 height: 12,
                 decoration: BoxDecoration(
                   color: BizlocColors.forScore(score),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(width: 3),

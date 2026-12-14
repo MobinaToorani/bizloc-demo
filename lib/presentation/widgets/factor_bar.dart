@@ -84,13 +84,13 @@ class _FactorTile extends StatelessWidget {
             Expanded(
               child: Text(
                 factor.label,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
             Text(
               '${factor.score.round()}',
               style: TextStyle(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: BizlocColors.forScore(factor.score),
               ),
             ),
@@ -105,8 +105,8 @@ class _FactorTile extends StatelessWidget {
               SizedBox(
                 width: 128,
                 child: Text(
-                  '${UiFormat.percent(factor.weight)} weight '
-                  '· +${factor.contribution.toStringAsFixed(1)} pts',
+                  '${UiFormat.percent(factor.weight)} weight, '
+                  '+${factor.contribution.round()} pts',
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   style: text.bodySmall,

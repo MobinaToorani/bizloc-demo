@@ -46,7 +46,7 @@ class LocationDetailScreen extends ConsumerWidget {
             icon: Icons.cloud_off,
             isError: true,
             title: 'Could not load this location',
-            message: 'Please try again.',
+            message: 'Scoring stopped before it finished.',
             actionLabel: 'Retry',
             onAction: () => ref.invalidate(resultsProvider(c)),
           ),
@@ -98,23 +98,20 @@ class _DetailView extends ConsumerWidget {
 
     final header = _HeaderCard(data: data, scored: scored);
     final survival = _Section(
-      icon: Icons.insights,
       title: 'AI survival estimate',
       child: SurvivalPanel(survival: scored.survival),
     );
     final breakdown = _Section(
-      icon: Icons.analytics_outlined,
       title: 'Score breakdown',
       subtitle: 'Tap a factor to see why it scored that way.',
       child: FactorBreakdown(scored: scored),
     );
     final map = _Section(
-      icon: Icons.map_outlined,
       title: 'Site and competitors',
       child: SizedBox(
         height: 260,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(BizlocRadius.card),
           child: BizlocMap(
             locations: [scored],
             fallbackCenter: l.point,
@@ -126,12 +123,10 @@ class _DetailView extends ConsumerWidget {
       ),
     );
     final stats = _Section(
-      icon: Icons.query_stats,
       title: 'Area at a glance (1 mile radius)',
       child: _StatsGrid(metrics: l.metrics),
     );
     final demographics = _Section(
-      icon: Icons.groups_outlined,
       title: 'Customer demographics',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +150,6 @@ class _DetailView extends ConsumerWidget {
       ),
     );
     final competitors = _Section(
-      icon: Icons.storefront_outlined,
       title: 'Nearby competitors (${l.metrics.competitorCount})',
       subtitle: l.metrics.averageCompetitorRating == null
           ? null
@@ -165,17 +159,15 @@ class _DetailView extends ConsumerWidget {
       child: CompetitorList(competitors: l.metrics.competitors),
     );
     final space = _Section(
-      icon: Icons.square_foot_outlined,
       title: 'Space and rent',
       child: _SpaceRent(scored: scored, criteria: criteria),
     );
     final zoning = _Section(
-      icon: Icons.gavel_outlined,
       title: 'Zoning',
       child: _ZoningInfo(scored: scored, business: data.business),
     );
 
-    const gap = SizedBox(height: 16);
+    const gap = SizedBox(height: 24);
     final body = wide
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +177,7 @@ class _DetailView extends ConsumerWidget {
                   children: [header, gap, survival, gap, breakdown],
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 40),
               Expanded(
                 child: Column(
                   children: [
@@ -236,10 +228,7 @@ class _DetailView extends ConsumerWidget {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.go(AppRoutes.results(criteria)),
               ),
-        title: Text(
-          l.neighborhood,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
+        title: Text(l.neighborhood),
         actions: [
           IconButton(
             key: const Key('detail-compare-toggle'),
@@ -277,15 +266,11 @@ class _DetailView extends ConsumerWidget {
   }
 }
 
+/// A titled block separated by a rule. Sections are read, not picked, so
+/// they are not boxed in cards.
 class _Section extends StatelessWidget {
-  const _Section({
-    required this.icon,
-    required this.title,
-    required this.child,
-    this.subtitle,
-  });
+  const _Section({required this.title, required this.child, this.subtitle});
 
-  final IconData icon;
   final String title;
   final String? subtitle;
   final Widget child;
@@ -293,38 +278,28 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Row(
-                children: [
-                  Icon(icon, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 24, bottom: 16),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text(title, style: text.titleLarge)),
+          if (subtitle != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                subtitle!,
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
-            if (subtitle != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(subtitle!, style: text.bodySmall),
-              ),
-            const SizedBox(height: 12),
-            child,
-          ],
-        ),
+          const SizedBox(height: 16),
+          child,
+        ],
       ),
     );
   }
@@ -341,77 +316,59 @@ class _HeaderCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final l = scored.location;
     final rank = data.rankOf(scored.id);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ScoreRing(score: scored.overall, size: 112),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Location score', style: text.labelLarge),
-                      Text(
-                        '${scored.overall.round()} / 100  ·  '
-                        'Grade ${scored.grade.letter}',
-                        style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: BizlocColors.forScore(scored.overall),
-                        ),
-                      ),
-                      Text(
-                        'Ranked #$rank of ${data.ranked.length} in '
-                        '${data.city.name} for a '
-                        '${data.business.name.toLowerCase()}',
-                        style: text.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l.address,
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        '${l.neighborhood}, ${data.city.displayName}',
-                        style: text.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const SampleDataBadge(),
-            for (final w in scored.warnings)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(top: 10),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color:
-                      (scored.isGated && w.startsWith('Zoning')
-                              ? BizlocColors.scoreF
-                              : BizlocColors.scoreC)
-                          .withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ScoreRing(score: scored.overall, size: 112),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.warning_amber_rounded, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(w)),
+                    Text(l.address, style: text.headlineMedium),
+                    Text(
+                      '${l.neighborhood}, ${data.city.displayName}',
+                      style: text.bodyLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Ranked $rank of ${data.ranked.length} '
+                      '${data.business.name.toLowerCase()} sites in '
+                      '${data.city.name}',
+                      style: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const SampleDataBadge(),
+          for (final w in scored.warnings)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    width: 4,
+                    color: scored.isGated && w.startsWith('Zoning')
+                        ? BizlocColors.scoreF
+                        : BizlocColors.scoreC,
+                  ),
+                ),
+              ),
+              child: Text(w),
+            ),
+        ],
       ),
     );
   }
@@ -426,24 +383,12 @@ class _StatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = metrics;
     final stats = [
-      (Icons.people_outline, 'Population', UiFormat.number(m.population)),
-      (Icons.blur_on, 'Density', '${UiFormat.number(m.densityPerSqMi)}/sq mi'),
-      (
-        Icons.payments_outlined,
-        'Median household income',
-        UiFormat.money(m.medianIncome),
-      ),
-      (
-        Icons.directions_walk,
-        'Foot traffic',
-        '${m.footTrafficIndex.round()}/100',
-      ),
-      (Icons.shield_outlined, 'Crime index', '${m.crimeIndex.round()}/100'),
-      (
-        Icons.storefront_outlined,
-        'Competitors within 1 mi',
-        '${m.competitorCount}',
-      ),
+      ('Population', UiFormat.number(m.population)),
+      ('Density', '${UiFormat.number(m.densityPerSqMi)}/sq mi'),
+      ('Median household income', UiFormat.money(m.medianIncome)),
+      ('Foot traffic', '${m.footTrafficIndex.round()}/100'),
+      ('Crime index', '${m.crimeIndex.round()}/100'),
+      ('Competitors within 1 mi', '${m.competitorCount}'),
     ];
     return LayoutBuilder(
       builder: (context, c) {
@@ -453,10 +398,10 @@ class _StatsGrid extends StatelessWidget {
           spacing: 10,
           runSpacing: 10,
           children: [
-            for (final (icon, label, value) in stats)
+            for (final (label, value) in stats)
               SizedBox(
                 width: w,
-                child: _StatTile(icon: icon, label: label, value: value),
+                child: _StatTile(label: label, value: value),
               ),
           ],
         );
@@ -466,41 +411,26 @@ class _StatsGrid extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const _StatTile({required this.label, required this.value});
 
-  final IconData icon;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: scheme.secondary),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(value, style: text.headlineSmall),
+        Text(
+          label,
+          maxLines: 2,
+          style: text.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          Text(
-            label,
-            maxLines: 2,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

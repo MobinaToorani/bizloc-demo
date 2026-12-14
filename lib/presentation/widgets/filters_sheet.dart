@@ -28,16 +28,7 @@ class FiltersSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.filter_list),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Filters',
-                    style: text.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+                Expanded(child: Text('Filters', style: text.titleLarge)),
                 TextButton(
                   onPressed: filters.isActive ? notifier.reset : null,
                   child: const Text('Clear all'),

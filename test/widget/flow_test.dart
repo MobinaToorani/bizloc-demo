@@ -53,6 +53,8 @@ void main() {
   ) async {
     await pumpBizlocApp(tester);
 
+    await tester.ensureVisible(find.byKey(const Key('city-picker')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('city-picker')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Austin, TX').last);

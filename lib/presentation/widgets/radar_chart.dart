@@ -8,7 +8,7 @@ import '../../domain/entities/entities.dart';
 const compareColors = [
   BizlocColors.teal,
   BizlocColors.amber,
-  Color(0xFF6C5DD3),
+  BizlocColors.steel,
 ];
 
 /// Short axis labels so the radar stays readable on phones.

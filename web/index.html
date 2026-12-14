@@ -12,7 +12,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Bizloc demo: score and compare potential business locations by demographics, competition, income, rent, zoning and estimated survival rates. Sample data.">
-  <meta name="theme-color" content="#0E2A47">
+  <meta name="theme-color" content="#FAFAF8">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,34 +20,33 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>Bizloc Demo &ndash; Location Intelligence</title>
+  <title>Bizloc demo: score business locations</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
     /* Splash shown while Flutter downloads; removed on first frame. */
-    html, body { margin: 0; height: 100%; background: #0E2A47; }
+    html, body { margin: 0; height: 100%; background: #FAFAF8; }
     #splash {
       position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 16px;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #ffffff;
+      color: #23272E;
     }
-    #splash .brand { font-size: 28px; font-weight: 800; letter-spacing: 0.5px; }
-    #splash .brand span { color: #13A89E; }
+    #splash .brand { font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
     #splash .bar {
-      width: 160px; height: 4px; border-radius: 2px; overflow: hidden;
-      background: rgba(255, 255, 255, 0.15);
+      width: 120px; height: 2px; border-radius: 1px; overflow: hidden;
+      background: #E3E1DC;
     }
     #splash .bar::after {
       content: ""; display: block; width: 40%; height: 100%;
-      background: #F5A623; animation: slide 1.1s ease-in-out infinite;
+      background: #3F6B66; animation: slide 1.1s ease-in-out infinite;
     }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
   </style>
 </head>
 <body>
   <div id="splash" aria-label="Loading Bizloc demo">
-    <div class="brand">biz<span>loc</span></div>
+    <div class="brand">bizloc</div>
     <div class="bar"></div>
   </div>
   <script>

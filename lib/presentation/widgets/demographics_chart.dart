@@ -182,8 +182,8 @@ class HouseholdBars extends StatelessWidget {
                       segment.label,
                       style: TextStyle(
                         fontWeight: segment == focus
-                            ? FontWeight.w800
-                            : FontWeight.w500,
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ),

@@ -52,14 +52,12 @@ class LocationCard extends StatelessWidget {
           'Rent ${UiFormat.money(m.monthlyRent)} per month.'
           '${hasWarning ? ' Warning: ${scored.warnings.join(' ')}' : ''}',
       child: Material(
-        color: selected
-            ? scheme.secondary.withValues(alpha: 0.08)
-            : scheme.surfaceContainerLow,
+        color: scheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(BizlocRadius.card),
           side: BorderSide(
-            color: selected ? scheme.secondary : scheme.outlineVariant,
-            width: selected ? 2 : 1,
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 1.5 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -68,26 +66,26 @@ class LocationCard extends StatelessWidget {
           child: SizedBox(
             height: kLocationCardHeight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 6, 10),
+              padding: const EdgeInsets.fromLTRB(18, 16, 6, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ExcludeSemantics(
                     child: Column(
                       children: [
-                        ScoreRing(score: scored.overall, size: 62),
-                        const SizedBox(height: 6),
+                        ScoreRing(score: scored.overall, size: 56),
+                        const SizedBox(height: 8),
                         Text(
                           '#$rank',
                           style: text.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w400,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 18),
                   Expanded(
                     child: ExcludeSemantics(
                       child: Column(
@@ -100,62 +98,56 @@ class LocationCard extends StatelessWidget {
                                   l.neighborhood,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: text.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: text.titleMedium,
                                 ),
                               ),
                               if (hasWarning)
                                 Tooltip(
                                   message: scored.warnings.join('\n'),
                                   child: Icon(
-                                    Icons.warning_amber_rounded,
-                                    size: 20,
+                                    Icons.info_outline,
+                                    size: 18,
                                     color: scored.isGated
                                         ? BizlocColors.scoreF
-                                        : BizlocColors.scoreC,
+                                        : scheme.onSurfaceVariant,
                                     semanticLabel: 'Warning',
                                   ),
                                 ),
                             ],
                           ),
                           Text(
-                            '${l.address}  ·  ${m.zoning.code}',
+                            '${l.address}, zoned ${m.zoning.code}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           _Stat(
-                            icon: Icons.groups_outlined,
                             text:
-                                '${UiFormat.number(m.densityPerSqMi)}/sq mi'
-                                '  ·  ${UiFormat.compactMoney(m.medianIncome)} '
+                                '${UiFormat.number(m.densityPerSqMi)} people/sq mi'
+                                ', ${UiFormat.compactMoney(m.medianIncome)} '
                                 'median income',
                           ),
                           _Stat(
-                            icon: Icons.storefront_outlined,
                             text:
                                 '${m.competitorCount} '
                                 '${m.competitorCount == 1 ? 'competitor' : 'competitors'}'
                                 ' within 1 mi'
-                                '${avg == null ? '' : '  ·  ★ ${avg.toStringAsFixed(1)} avg'}',
+                                '${avg == null ? '' : ', rated ${avg.toStringAsFixed(1)} on avg'}',
                           ),
                           _Stat(
-                            icon: Icons.square_foot_outlined,
                             text:
                                 '${UiFormat.number(m.availableSqFt)} sq ft'
-                                '  ·  \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
-                                '  ·  ${UiFormat.money(m.monthlyRent)}/mo',
+                                ', \$${m.rentPerSqFtYear.toStringAsFixed(0)}/sq ft'
+                                ', ${UiFormat.money(m.monthlyRent)}/mo',
                           ),
                           _Stat(
-                            icon: Icons.trending_up,
                             text:
-                                'AI 3-yr survival '
+                                '3-yr survival '
                                 '${UiFormat.percent(scored.survival.threeYear)}'
-                                '  (avg ${UiFormat.percent(scored.survival.baselineThreeYear)})',
+                                ' (typical ${UiFormat.percent(scored.survival.baselineThreeYear)})',
                             strong: true,
                           ),
                         ],
@@ -174,8 +166,8 @@ class LocationCard extends StatelessWidget {
                         onPressed: onToggleCompare,
                         icon: const Icon(Icons.compare_arrows),
                         selectedIcon: Icon(
-                          Icons.check_box,
-                          color: scheme.secondary,
+                          Icons.check_box_outlined,
+                          color: scheme.primary,
                         ),
                       ),
                       IconButton(
@@ -197,9 +189,8 @@ class LocationCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.text, this.strong = false});
+  const _Stat({required this.text, this.strong = false});
 
-  final IconData icon;
   final String text;
   final bool strong;
 
@@ -208,23 +199,16 @@ class _Stat extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
-      child: Row(
-        children: [
-          Icon(icon, size: 15, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
-                color: strong ? scheme.secondary : null,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.35,
+          fontWeight: strong ? FontWeight.w500 : FontWeight.w400,
+          color: strong ? scheme.primary : scheme.onSurfaceVariant,
+        ),
       ),
     );
   }

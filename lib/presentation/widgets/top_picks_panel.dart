@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
 import 'score_ring.dart';
@@ -26,39 +27,33 @@ class TopPicksPanel extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Row(
-            children: [
-              Icon(Icons.auto_awesome, color: scheme.tertiary, size: 20),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'Recommended locations',
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: Text('Recommended locations', style: text.titleLarge),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
-          'Best overall fit for your business, space and budget.',
+          'Best fit for your business, space and budget.',
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 150,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: picks.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) => _PickCard(
-              scored: picks[i],
-              place: i + 1,
-              onTap: () => onSelect(picks[i]),
-              onOpen: () => onOpen(picks[i]),
-            ),
+        const SizedBox(height: 12),
+        Material(
+          color: scheme.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(BizlocRadius.card),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < picks.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                _PickRow(
+                  scored: picks[i],
+                  place: i + 1,
+                  onTap: () => onSelect(picks[i]),
+                  onOpen: () => onOpen(picks[i]),
+                ),
+              ],
+            ],
           ),
         ),
       ],
@@ -66,8 +61,8 @@ class TopPicksPanel extends StatelessWidget {
   }
 }
 
-class _PickCard extends StatelessWidget {
-  const _PickCard({
+class _PickRow extends StatelessWidget {
+  const _PickRow({
     required this.scored,
     required this.place,
     required this.onTap,
@@ -86,73 +81,72 @@ class _PickCard extends StatelessWidget {
     final driver = scored.survival.drivers.isEmpty
         ? null
         : scored.survival.drivers.first;
-    return SizedBox(
-      width: 200,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: Key('top-pick-$place'),
-          onTap: onOpen,
-          onLongPress: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    final survival = UiFormat.percent(scored.survival.threeYear);
+    return Semantics(
+      button: true,
+      label:
+          'Pick $place: ${scored.location.neighborhood}, '
+          '${scored.location.address}. Score ${scored.overall.round()}. '
+          '3-year survival $survival.',
+      excludeSemantics: true,
+      child: InkWell(
+        key: Key('top-pick-$place'),
+        onTap: onOpen,
+        onLongPress: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '$place',
+                  style: text.titleLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.tertiary,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '#$place pick',
-                        style: TextStyle(
-                          color: scheme.onTertiary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 11,
-                        ),
+                    Text(
+                      scored.location.neighborhood,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const Spacer(),
-                    ScoreBadge(score: scored.overall, dense: true),
+                    Text(
+                      driver == null
+                          ? scored.location.address
+                          : '${scored.location.address}. ${driver.summary}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  scored.location.neighborhood,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  scored.location.address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall,
-                ),
-                const Spacer(),
-                Text(
-                  '3-yr survival ${UiFormat.percent(scored.survival.threeYear)}',
-                  style: text.labelMedium?.copyWith(
-                    color: scheme.secondary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (driver != null)
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ScoreBadge(score: scored.overall, dense: true),
+                  const SizedBox(height: 4),
                   Text(
-                    driver.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall,
+                    '$survival at 3 yrs',
+                    style: text.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

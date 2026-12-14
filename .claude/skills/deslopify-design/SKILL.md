@@ -28,13 +28,13 @@ screenshot note):
 
 | Tell | What it looks like here | Fix direction |
 |---|---|---|
-| Template hero | Diagonal navy-to-teal gradient, big centered headline, fake "example result" card | Show real product content; one flat brand color or a real map image |
+| Template hero | Gradient band, big centered headline, fake "example result" card | Left-aligned text on the page background with generous space; show real product content |
 | Decorative AI icons | `Icons.auto_awesome` sparkles on "Recommended", "AI" in every label | Use icons that mean something (trophy, pin) and say "AI" once, where the model is explained |
 | Card soup | Every section in a bordered card with the same radius | Use cards only for things you can pick or compare; use spacing and dividers for sections |
 | Uniform styling | Radius 16 everywhere, same shadow on everything, every chip outlined | Have a small scale (4/8/12/16) and use each value for a reason |
 | Badge and chip spam | Sample data badge, grade badge, rank badge and warning icon all competing | One primary signal per card (the score); demote the rest |
 | Flat hierarchy | Many bold texts of similar size; w800 everywhere | At most 3 text levels per view; w800 only for the score and page title |
-| Rainbow color | Score colors used for decoration, not only meaning | Brand navy/teal/amber for UI; A-F colors only for score data |
+| Rainbow color | Score colors used for decoration, not only meaning | Muted neutrals plus the one sage-teal accent for UI; A-F colors only for score data |
 | Centered everything | Centered empty states, headers, short paragraphs | Left-align reading content |
 | Filler text | Subtitles that repeat the title ("Ranked by location score") | Delete or replace with something the user can act on |
 | Fake precision | 73.0%, "+4 pts" on every line | Round; show drivers only where they change a decision |

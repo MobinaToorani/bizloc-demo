@@ -69,3 +69,20 @@ class SampleDataBadge extends StatelessWidget {
     );
   }
 }
+
+/// A small, evenly spaced dot between two pieces of inline text. Drawn
+/// rather than typed, because the font's middle dot sits off-center.
+WidgetSpan separatorDot(BuildContext context) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 7),
+    child: Container(
+      width: 3,
+      height: 3,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        shape: BoxShape.circle,
+      ),
+    ),
+  ),
+);

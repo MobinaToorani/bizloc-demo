@@ -17,6 +17,7 @@ import '../widgets/score_ring.dart';
 import '../widgets/state_views.dart';
 import '../widgets/survival_panel.dart';
 import '../widgets/theme_toggle.dart';
+import '../widgets/verdict.dart';
 
 /// Everything about one candidate site.
 class LocationDetailScreen extends ConsumerWidget {
@@ -108,6 +109,9 @@ class _DetailView extends ConsumerWidget {
     );
     final map = _Section(
       title: 'Site and competitors',
+      // Tops the right column on wide screens: no rule above it, so its
+      // heading lines up with the score ring opposite.
+      first: wide,
       child: SizedBox(
         height: 260,
         child: ClipRRect(
@@ -266,8 +270,15 @@ class _DetailView extends ConsumerWidget {
 /// A titled block separated by a rule. Sections are read, not picked, so
 /// they are not boxed in cards.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.subtitle});
+  const _Section({
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.first = false,
+  });
 
+  /// The first section in a column: no rule and no space above it.
+  final bool first;
   final String title;
   final String? subtitle;
   final Widget child;
@@ -278,10 +289,12 @@ class _Section extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 24, bottom: 16),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: scheme.outlineVariant)),
-      ),
+      padding: EdgeInsets.only(top: first ? 0 : 24, bottom: 16),
+      decoration: first
+          ? null
+          : BoxDecoration(
+              border: Border(top: BorderSide(color: scheme.outlineVariant)),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -346,8 +359,12 @@ class _HeaderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          const SampleDataBadge(),
+          const SizedBox(height: 20),
+          // The one-line read on the site, before any of the numbers.
+          VerdictText(
+            verdict: verdictFor(scored, data.criteria),
+            style: text.bodyLarge?.copyWith(height: 1.45),
+          ),
           for (final w in scored.warnings)
             Container(
               width: double.infinity,
@@ -365,6 +382,8 @@ class _HeaderCard extends StatelessWidget {
               ),
               child: Text(w),
             ),
+          const SizedBox(height: 16),
+          const SampleDataBadge(),
         ],
       ),
     );

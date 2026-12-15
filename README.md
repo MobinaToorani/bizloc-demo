@@ -20,18 +20,22 @@ generator without touching the UI or the scoring code; see
 
 1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/). It
    opens straight onto a coffee shop search in Houston.
-2. The map shows all 59 candidate sites, colored by grade. The top three
-   picks and the full ranked list sit beside it (in a pull-up sheet on a
-   phone); tap a pin or a card to find it on the other side.
-3. Open **Priorities** and drag a slider (try Safety). The list re-sorts as
-   you drag.
-4. Open a site to see its score breakdown, 1, 3 and 5-year survival odds,
+2. The map shows all 59 candidate sites, colored by grade; each cluster
+   shows the best score inside it. The top three picks each come with a
+   one-line verdict, such as "Strong pick. Busy streets and locals who
+   match your customers; crime is above average."
+3. Click a card or a pin. The map flies to the site and a card pops up
+   with its verdict, survival odds, rent and competitors. On a keyboard,
+   the arrow keys step through the sites.
+4. Open **Priorities** and drag a slider (try Safety). The list re-sorts as
+   you drag. **Sort** reorders the list by survival, rent or competition.
+5. Open a site to see its score breakdown, 1, 3 and 5-year survival odds,
    nearby competitors and their ratings, rent against your budget, and
    zoning.
-5. Press the compare button on two or three cards, then **Compare** at the
+6. Press the compare button on two or three cards, then **Compare** at the
    bottom for a side-by-side table and a radar chart.
-6. Tap the search field at the top to start a new analysis: another city,
-   business type, space or budget.
+7. Tap the search field at the top (or press `/`) to start a new analysis:
+   another city, business type, space or budget.
 
 Every results, detail and compare screen has its own URL, so any of them
 can be shared directly.
@@ -124,8 +128,22 @@ data only (pins, rings and bars), and each keeps at least 4.5:1 contrast.
 Sections are separated by thin rules and whitespace instead of boxes, and
 cards are used only for things you can pick or compare.
 
+## Verdicts
+
+Every site gets a one-line read: a headline (Strong pick, Worth a look,
+Mixed, Risky, Not allowed here) and a sentence that names the two factors
+carrying the score and the one holding it back. It is built from the
+factor scores, so it always agrees with the numbers beside it, and it uses
+the search itself: a rent problem reads "rent runs $1,950/mo over your
+budget", not "rent is high". The logic is a small pure-Dart class
+(`lib/domain/scoring/site_verdict.dart`) with its own tests; a trained
+model could replace it without touching the screens.
+
 ## Performance
 
+- While the app downloads, the page draws a skeleton of the app's own
+  layout (in light or dark to match the system), so the first thing on
+  screen already looks like the app rather than a loading spinner.
 - Results load at once. The mock repository can simulate network latency,
   but the app runs without it (tests still cover the loading state).
 - The ranked list only builds the cards near the screen, so 59 sites scroll
@@ -185,7 +203,7 @@ flutter test --coverage
 ./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-The suite has 106 unit and widget tests, and CI runs all of them before
+The suite has 120 unit and widget tests, and CI runs all of them before
 every deploy:
 
 - Domain: each factor's range and direction, weights summing to 1, the zoning

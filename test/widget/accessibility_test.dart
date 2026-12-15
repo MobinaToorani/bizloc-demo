@@ -24,8 +24,11 @@ void main() {
       find.bySemanticsLabel(RegExp(r'Rank 1, [^\n]*3-year survival \d+%')),
       findsOneWidget,
     );
+    // Map markers are labeled whether they are single pins or clusters.
     expect(
-      find.bySemanticsLabel(RegExp(r'Score \d+, grade [A-F]$')),
+      find.bySemanticsLabel(
+        RegExp(r'Score \d+, grade [A-F]$|\d+ locations, best score \d+'),
+      ),
       findsWidgets,
     );
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

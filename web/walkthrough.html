@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bizloc demo: a walkthrough</title>
+  <meta name="description" content="Every feature of the Bizloc demo, and the thinking behind it: scoring, verdicts, survival odds, the map, compare, and how it is built.">
+  <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181B" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    @font-face { font-family: "Overpass"; font-weight: 400; font-display: swap; src: url("assets/assets/fonts/Overpass-Regular.ttf") format("truetype"); }
+    @font-face { font-family: "Overpass"; font-weight: 500; font-display: swap; src: url("assets/assets/fonts/Overpass-Medium.ttf") format("truetype"); }
+    @font-face { font-family: "Overpass"; font-weight: 600; font-display: swap; src: url("assets/assets/fonts/Overpass-SemiBold.ttf") format("truetype"); }
+    @font-face { font-family: "Overpass"; font-weight: 700; font-display: swap; src: url("assets/assets/fonts/Overpass-Bold.ttf") format("truetype"); }
+
+    /* Same palette as the app (lib/app/theme.dart). */
+    :root {
+      --paper: #F8F9FA; --card: #FFFFFF; --ink: #23272E; --muted: #5E6268;
+      --line: #DDE1E6; --soft: #ECEFF2; --accent: #2F5A85; --accent-ink: #FFFFFF;
+      --a: #4C7559; --b: #477571; --c: #8C6D33; --d: #A05A3B; --f: #99463F;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #16181B; --card: #111315; --ink: #E3E6EA; --muted: #A3A7AD;
+        --line: #2F3338; --soft: #25292D; --accent: #A3BEDC; --accent-ink: #10202F;
+        --a: #8DB89A; --b: #86B7B2; --c: #CDAE72; --d: #DB9878; --f: #D98A82;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 400 17px/1.6 "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .prose { max-width: 700px; }
+
+    header.top { border-bottom: 1px solid var(--line); }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+    .top nav a { margin-left: 20px; font-weight: 500; text-decoration: none; }
+
+    .hero { padding: 72px 0 40px; }
+    .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+    h1 { font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 20px; font-weight: 700; }
+    .lede { font-size: 20px; color: var(--muted); margin: 0 0 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+      border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--line);
+      color: var(--ink); background: var(--card);
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .toc { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; margin: 24px 0 0; }
+    .toc ol { columns: 3 220px; column-gap: 32px; margin: 0; padding-left: 22px; font-size: 15px; }
+    .toc li { break-inside: avoid; margin: 0 0 6px; color: var(--muted); }
+    .toc a { text-decoration: none; }
+
+    section { padding: 64px 0 8px; border-top: 1px solid var(--line); margin-top: 56px; }
+    section:first-of-type { border-top: 0; margin-top: 0; }
+    .num { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+    h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 16px; font-weight: 700; }
+    h3 { font-size: 19px; margin: 32px 0 8px; font-weight: 600; }
+    p { margin: 0 0 16px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin: 0 0 6px; }
+    .why {
+      border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; margin: 24px 0;
+      color: var(--ink);
+    }
+    .why strong { display: block; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .try { font-weight: 600; text-decoration: none; }
+    .try::after { content: " \2192"; }
+
+    figure { margin: 32px 0; }
+    figure img {
+      display: block; width: 100%; height: auto; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--soft);
+    }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .phone-pair { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 760px) {
+      .pair, .phone-pair { grid-template-columns: 1fr; }
+      .phone-pair figure:first-child img { max-width: 320px; }
+    }
+
+    table { border-collapse: collapse; width: 100%; margin: 8px 0 24px; font-size: 15px; }
+    th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    code, kbd, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+    code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+    kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: var(--card); }
+    pre { background: var(--soft); padding: 16px 18px; border-radius: 8px; overflow-x: auto; line-height: 1.5; margin: 8px 0 24px; }
+
+    .tones { list-style: none; padding: 0; }
+    .tones li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .tone { font-weight: 700; }
+    .t-a { color: var(--a); } .t-b { color: var(--b); } .t-c { color: var(--c); } .t-d { color: var(--d); } .t-f { color: var(--f); }
+    @media (max-width: 560px) { .tones li { grid-template-columns: 1fr; gap: 0; } h1 { font-size: 36px; } }
+
+    footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 32px 0 56px; color: var(--muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./">Bizloc demo</a>
+      <nav aria-label="Links">
+        <a href="./">Open the app</a>
+        <a href="https://github.com/mobinatoorani/bizloc-demo">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero prose">
+      <p class="eyebrow">Walkthrough</p>
+      <h1>Where should I open, and why?</h1>
+      <p class="lede">A Flutter prototype of Bizloc. It ranks real-looking addresses for a new business, explains every score in plain words, and estimates how likely the business is to still be open in one, three and five years. This page goes through every feature and the thinking behind it.</p>
+      <div class="actions">
+        <a class="btn primary" href="./#/?tour=1">Open the app with the guided tour</a>
+        <a class="btn" href="./">Open the app</a>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <ol>
+        <li><a href="#idea">The idea</a></li>
+        <li><a href="#home">It opens on an answer</a></li>
+        <li><a href="#score">How a site is scored</a></li>
+        <li><a href="#verdicts">Verdicts</a></li>
+        <li><a href="#map">The map</a></li>
+        <li><a href="#list">The ranked list</a></li>
+        <li><a href="#priorities">Priorities and filters</a></li>
+        <li><a href="#detail">One site, in full</a></li>
+        <li><a href="#survival">The survival estimate</a></li>
+        <li><a href="#compare">Compare</a></li>
+        <li><a href="#search">A new analysis</a></li>
+        <li><a href="#app">Built like an app</a></li>
+        <li><a href="#tour">The guided tour</a></li>
+        <li><a href="#build">Under the hood</a></li>
+        <li><a href="#next">From demo to product</a></li>
+      </ol>
+    </nav>
+
+    <section id="idea">
+      <div class="prose">
+        <p class="num">01</p>
+        <h2>The idea</h2>
+        <p>Choosing a site is the decision a new business can least afford to get wrong, and it is usually made on instinct or a consultant&rsquo;s report. Bizloc turns it into a ranked answer: pick a city and a kind of business, and every candidate address gets a score, a reason, and survival odds.</p>
+        <p>The demo set out to show three things:</p>
+        <ul>
+          <li><strong>A short path from question to answer.</strong> No landing page, no wizard. The first screen is already a result.</li>
+          <li><strong>Scores that explain themselves.</strong> A number alone does not tell you what to do. Every score comes with the factors behind it and a sentence in plain words.</li>
+          <li><strong>Code that can grow.</strong> Scoring, survival and data each sit behind their own interface, so real data or a trained model can replace the sample versions without touching the screens.</li>
+        </ul>
+        <p>All of the data is generated sample data, seeded so the same search always gives the same results.</p>
+      </div>
+    </section>
+
+    <section id="home">
+      <div class="prose">
+        <p class="num">02</p>
+        <h2>It opens on an answer</h2>
+        <p>The app starts on a real search, a coffee shop in Houston with 1,800 sq ft and a $6,000 monthly budget, so the first thing anyone sees is what the product does. The map shows all 59 candidate sites. Beside it are the three recommended locations, then every site, ranked.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/home.webp" alt="The home screen: the search at the top left, three recommended locations with verdicts, the ranked list, and a map of Houston with score pins." width="1280" height="800">
+        <figcaption>Home on a laptop. The search sits in a field at the top; clicking it starts a new analysis.</figcaption>
+      </figure>
+      <div class="prose">
+        <div class="why"><strong>Why</strong>A landing page asks for trust before showing anything. Opening on a result shows the value in the first second, and the search field makes it obvious how to ask your own question.</div>
+        <a class="try" href="./">Try it</a>
+      </div>
+    </section>
+
+    <section id="score">
+      <div class="prose">
+        <p class="num">03</p>
+        <h2>How a site is scored</h2>
+        <p>Each site gets a score from 0 to 100, built from eight factors. Each factor is its own small class that returns a score and one sentence explaining it.</p>
+        <table>
+          <thead><tr><th>Factor</th><th>What it measures</th></tr></thead>
+          <tbody>
+            <tr><td>Customer demographics</td><td>How closely the area&rsquo;s age mix matches the business&rsquo;s customers</td></tr>
+            <tr><td>Household income</td><td>A curve around the business&rsquo;s ideal income; falling short costs more than overshooting</td></tr>
+            <tr><td>Business competition</td><td>Competitors per 10,000 residents against what this kind of business can support</td></tr>
+            <tr><td>Competitor ratings</td><td>Poorly rated rivals mean customers who are not well served, which counts in the site&rsquo;s favor</td></tr>
+            <tr><td>Density and foot traffic</td><td>Distance from the ideal density, blended with foot traffic</td></tr>
+            <tr><td>Safety</td><td>The inverse of the crime index</td></tr>
+            <tr><td>Space and rent</td><td>Monthly rent for the space you need, against your budget</td></tr>
+            <tr><td>Zoning</td><td>Pass or fail</td></tr>
+          </tbody>
+        </table>
+        <pre>overall = sum(weight &times; factor score) / sum(weight)
+if zoning fails: overall &times; 0.4</pre>
+        <p>The weights depend on the business. A coffee shop leans on foot traffic (19%); a daycare leans on safety and families. Zoning is a gate rather than a weight: a site where the business is not allowed cannot score well, however good the rest is.</p>
+        <div class="why"><strong>Why</strong>A weighted average is easy to explain and easy to argue with, which matters more in a prototype than a clever model. Every number on screen can be traced back to a factor and a sentence.</div>
+      </div>
+    </section>
+
+    <section id="verdicts">
+      <div class="prose">
+        <p class="num">04</p>
+        <h2>Verdicts</h2>
+        <p>A score says how good a site is, but not what to do about it. So every site also gets a verdict: a headline, then one sentence naming the two factors carrying the score and the one holding it back.</p>
+        <ul class="tones">
+          <li><span class="tone t-a">Strong pick</span><span>78 or more, with no real weak spot</span></li>
+          <li><span class="tone t-b">Worth a look</span><span>68 or more</span></li>
+          <li><span class="tone t-c">Mixed</span><span>58 or more</span></li>
+          <li><span class="tone t-d">Risky</span><span>Below 58</span></li>
+          <li><span class="tone t-f">Not allowed here</span><span>Zoning does not allow the business</span></li>
+        </ul>
+        <p>Verdicts use the search itself. A rent problem does not read &ldquo;rent is high&rdquo;; it reads &ldquo;rent runs $1,950/mo over your budget&rdquo;, or says how many square feet short of your need the space is. Two examples from Houston:</p>
+        <ul>
+          <li><span class="tone t-a">Strong pick.</span> Busy streets and locals who match your customers; crime is above average.</li>
+          <li><span class="tone t-b">Worth a look.</span> Busy streets and few direct rivals; rent runs $1,950/mo over your budget.</li>
+        </ul>
+        <p>Verdicts lead the top picks, the map&rsquo;s site card and the detail screen.</p>
+        <div class="why"><strong>Why</strong>The verdict is built from the factor scores rather than written separately, so it can never contradict the numbers next to it. It is a small pure-Dart class with its own tests, and a language model or a trained model could replace it later without any change to the screens.</div>
+      </div>
+    </section>
+
+    <section id="map">
+      <div class="prose">
+        <p class="num">05</p>
+        <h2>The map</h2>
+        <ul>
+          <li><strong>Score pins.</strong> Every site is a small plate with its score, colored by band (80+, 70s, 60s, 50s, under 50), with a tail pointing at the address. The tiles are desaturated so the scores are the only strong color on the map.</li>
+          <li><strong>Clusters that still carry data.</strong> Zoomed out, nearby sites merge into one marker showing the <em>best</em> score inside it and how many sites it holds, so the map reads as scores at every zoom level.</li>
+          <li><strong>A site card on the map.</strong> Clicking a card or a pin flies the map to the site and opens a summary: verdict, 3-year survival, rent, competitors, and buttons to compare or open it.</li>
+          <li><strong>Hover links both sides.</strong> Pointing at a card in the list lifts its pin on the map.</li>
+          <li><strong>Density layer.</strong> One toggle shades the map by population.</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="walkthrough/callout.webp" alt="The map zoomed into downtown Houston, with the selected site's pin outlined and a card showing its verdict, survival, rent and competitors." width="1280" height="800" loading="lazy">
+        <figcaption>Selecting the top pick: the map flies to it and the card explains it without leaving the list.</figcaption>
+      </figure>
+      <div class="prose">
+        <a class="try" href="./">Try it</a>
+      </div>
+    </section>
+
+    <section id="list">
+      <div class="prose">
+        <p class="num">06</p>
+        <h2>The ranked list</h2>
+        <p>Each card shows a site&rsquo;s score over a short strip. The strip marks this site in its score color and every other site in the same search as a faint tick, so a 72 reads as &ldquo;near the top of 59&rdquo; rather than as a grade on its own. Under it: density, income, competitors, space, rent, and 3-year survival next to the industry&rsquo;s typical rate.</p>
+        <p><strong>Sort</strong> reorders the list by best match, 3-year survival, lowest rent or fewest competitors. Cards keep their score rank (#1, #2...) and slide to their new places, so the best match is never lost.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/sort.webp" alt="The sort menu open over the list, with Best match, Best 3-year survival, Lowest rent and Fewest competitors." width="1280" height="800" loading="lazy">
+        <figcaption>The sort menu. The list only builds the cards near the screen, so 59 sites re-sort as cheaply as five.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>Keyboard</h3>
+        <table>
+          <tbody>
+            <tr><td><kbd>/</kbd></td><td>Start a new analysis</td></tr>
+            <tr><td><kbd>&darr;</kbd> <kbd>&uarr;</kbd> or <kbd>j</kbd> <kbd>k</kbd></td><td>Step through the sites; the map follows</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Close the site card</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="priorities">
+      <div class="prose">
+        <p class="num">07</p>
+        <h2>Priorities and filters</h2>
+        <p><strong>Priorities</strong> let you say what matters most. Each factor has a slider, set by default for the business type, and the ranking re-sorts live as you drag. Results are fetched once per search; moving a slider re-scores in memory, so there is no waiting.</p>
+        <p><strong>Filters</strong> hide sites below a minimum score or above a rent limit. When filters hide something, the list says how many, with a one-tap way back.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/priorities.webp" alt="The Adjust priorities panel with a slider for each factor and its percentage, over the list and the map." width="1280" height="800" loading="lazy">
+        <figcaption>Default weights for a coffee shop. Drag Safety up and watch the list re-order.</figcaption>
+      </figure>
+    </section>
+
+    <section id="detail">
+      <div class="prose">
+        <p class="num">08</p>
+        <h2>One site, in full</h2>
+        <p>Opening a site shows everything behind its score on one screen:</p>
+        <ul>
+          <li>The score on a wide 0&ndash;100 strip with every other site as a tick, and its rank.</li>
+          <li>The verdict, plus warnings that matter, such as &ldquo;Space is too small: 1,750 sq ft available, you need 1,800.&rdquo;</li>
+          <li>The AI survival estimate for 1, 3 and 5 years against the industry baseline, with the top drivers (&ldquo;Good foot traffic +4 pts&rdquo;).</li>
+          <li>The site and its competitors on a map; space and rent against your budget; zoning, with what the district allows.</li>
+          <li>The score breakdown: every factor with its weight, its points, and a sentence. Tap a factor to see why it scored that way.</li>
+          <li>The area at a glance, the age mix against your target customer, household make-up, and nearby competitors with their ratings.</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="walkthrough/detail-1.webp" alt="The detail screen for Downtown, 548 Travis St: score 79 ranked 1 of 59, the verdict, a space warning, the survival estimate, a map and the space and rent table." width="1280" height="800" loading="lazy">
+        <figcaption>The top of the detail screen: score, verdict, survival odds, site map, and rent against the budget.</figcaption>
+      </figure>
+      <div class="pair">
+        <figure>
+          <img src="walkthrough/detail-2.webp" alt="The score breakdown with a bar for each factor, its weight and points, next to the area at a glance and a customer age chart." width="1280" height="800" loading="lazy">
+          <figcaption>The score breakdown and the area at a glance.</figcaption>
+        </figure>
+        <figure>
+          <img src="walkthrough/detail-3.webp" alt="Customer demographics against the target customer, household composition, and nearby competitors with star ratings." width="1280" height="800" loading="lazy">
+          <figcaption>Demographics against your target customer, and the competition.</figcaption>
+        </figure>
+      </div>
+      <div class="prose">
+        <a class="try" href="./#/location/houston-downtown-1?city=houston&amp;type=coffee_shop&amp;sqft=1800&amp;budget=6000">Open this site</a>
+      </div>
+    </section>
+
+    <section id="survival">
+      <div class="prose">
+        <p class="num">09</p>
+        <h2>The survival estimate</h2>
+        <p>Bizloc&rsquo;s most distinctive promise is survival odds. The demo uses a transparent logistic model anchored on industry baselines:</p>
+        <pre>logit(p) = logit(industry baseline) + 0.35 &times; (score &minus; 60) / 10</pre>
+        <p>A score of 60 returns exactly the industry average. Every 10 points above it adds 0.35 to the log-odds, and the same shift is applied to the 1, 3 and 5-year baselines, so the curve keeps the industry&rsquo;s shape. Downtown scores 79, which lifts 3-year survival from the typical 58% to 73%.</p>
+        <p>The drivers come from the same model. For each factor, the app asks how much 3-year survival would change if that factor were neutral, then shows the three biggest.</p>
+        <div class="why"><strong>Why</strong>A model you can explain in two lines is the right placeholder: its outputs behave sensibly, and it sits behind a <code>SurvivalEstimator</code> interface. A model trained on real business openings and closings would plug in there, served from a backend, with no change to the UI.</div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="prose">
+        <p class="num">10</p>
+        <h2>Compare</h2>
+        <p>Add two or three sites from their cards or the map, then press <strong>Compare</strong>. A radar chart shows each site&rsquo;s shape across the factors, and a table puts every factor and fact side by side, with the best value in each row highlighted.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/compare-2.webp" alt="Three sites compared: a radar chart of factor scores and a side-by-side table with the best value in each row highlighted." width="1280" height="800" loading="lazy">
+        <figcaption>Downtown, Montrose and Rice Village, side by side.</figcaption>
+      </figure>
+      <div class="prose">
+        <a class="try" href="./#/compare?city=houston&amp;type=coffee_shop&amp;sqft=1800&amp;budget=6000&amp;ids=houston-downtown-1%2Chouston-montrose-3%2Chouston-rice-village-1">Open this comparison</a>
+      </div>
+    </section>
+
+    <section id="search">
+      <div class="prose">
+        <p class="num">11</p>
+        <h2>A new analysis</h2>
+        <p>Five cities (Houston, Dallas, Austin, San Antonio, Atlanta) and eight business types, each with its own target customer, typical size and default weights. The space slider starts at the typical size for the business, so most people only need to set a budget.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/search.webp" alt="The New analysis form: a city picker, eight business types with short descriptions, and sliders for space and monthly budget." width="1280" height="800" loading="lazy">
+        <figcaption>Three questions, one screen.</figcaption>
+      </figure>
+    </section>
+
+    <section id="app">
+      <div class="prose">
+        <p class="num">12</p>
+        <h2>Built like an app</h2>
+        <p>One Flutter codebase runs on the web, iOS and Android. It is designed as an app rather than a website:</p>
+        <ul>
+          <li><strong>Phones get their own layout.</strong> The map fills the screen, the search floats on top, and the list is a sheet you pull up.</li>
+          <li><strong>Every screen has a link.</strong> The search lives in the URL, so any result, site or comparison can be shared or reloaded as it was.</li>
+          <li><strong>It feels quick.</strong> While the app downloads, the page draws a skeleton of the app&rsquo;s own layout instead of a spinner. The web build is compiled to WebAssembly.</li>
+          <li><strong>Dark mode</strong>, following the system or set by hand.</li>
+          <li><strong>Accessible.</strong> Every pin, score and card has a screen reader label, tap targets are at least 48 px, and text contrast is checked by automated tests.</li>
+        </ul>
+      </div>
+      <div class="phone-pair">
+        <figure>
+          <img src="walkthrough/phone.webp" alt="The app on a phone: a full-screen map with the search floating on top and the list in a pull-up sheet." width="390" height="844" loading="lazy">
+          <figcaption>On a phone.</figcaption>
+        </figure>
+        <figure>
+          <img src="walkthrough/dark.webp" alt="The home screen in dark mode with a site selected on the map." width="1280" height="800" loading="lazy">
+          <figcaption>Dark mode, with a site selected.</figcaption>
+        </figure>
+      </div>
+      <div class="prose">
+        <h3>Design</h3>
+        <p>The screens should read like a site report, not a dashboard template. The typeface is Overpass, based on Highway Gothic, the lettering on US road signs. The palette is muted: cool near-white, charcoal text, and one dulled road-sign blue for actions. Score colors are kept for score data only. Sections are separated by rules and whitespace, and cards are only used for things you can pick or compare.</p>
+      </div>
+    </section>
+
+    <section id="tour">
+      <div class="prose">
+        <p class="num">13</p>
+        <h2>The guided tour</h2>
+        <p>The <strong>Tour</strong> button above the recommended locations starts a one-minute walk through the live screen. It dims everything except the part being explained, follows its target as the list scrolls and the map flies, and adapts to the layout: twelve steps on a laptop, eleven on a phone, where the map card does not apply. Use <kbd>&rarr;</kbd> or <kbd>Enter</kbd> to go on, <kbd>&larr;</kbd> to go back and <kbd>Esc</kbd> to leave. It ends with a button that opens the top pick.</p>
+        <p>A link with <code>?tour=1</code> opens the app with the tour already running.</p>
+      </div>
+      <figure>
+        <img src="walkthrough/tour.webp" alt="The first step of the guided tour: the screen dimmed, with a card reading A quick tour." width="1280" height="800" loading="lazy">
+        <figcaption>Step one of the tour.</figcaption>
+      </figure>
+      <div class="prose">
+        <a class="try" href="./#/?tour=1">Start the tour</a>
+      </div>
+    </section>
+
+    <section id="build">
+      <div class="prose">
+        <p class="num">14</p>
+        <h2>Under the hood</h2>
+        <pre>presentation  -&gt;  application  -&gt;  domain  &lt;-  data
+ (widgets)        (Riverpod)      (pure Dart)  (mock / API)</pre>
+        <ul>
+          <li><strong>The domain is pure Dart.</strong> Scoring, verdicts and survival have no Flutter imports, so they are quick to unit test and could run on a server.</li>
+          <li><strong>Factors are plug-ins.</strong> Parking, transit or visibility would each be one class registered in a list.</li>
+          <li><strong>Data is behind an interface.</strong> The screens depend on a <code>LocationRepository</code>; moving from sample data to an API is one provider override. An API repository stub is already in place.</li>
+          <li><strong>Deterministic sample data.</strong> The generator is seeded by city, neighborhood and site, so a search returns the same results on every device, and tests can lock specific values.</li>
+          <li><strong>State with Riverpod.</strong> Results are fetched once per search; weights, filters, sort and selection are derived from them in memory.</li>
+        </ul>
+        <h3>Tests and delivery</h3>
+        <p>125 unit and widget tests cover each factor&rsquo;s range and direction, the zoning gate, survival matching the baseline at 60, verdict wording, re-ranking without re-fetching, the full flow from city to detail, sorting, keyboard use, the tour, phone and desktop layouts, dark mode, and accessibility checks for tap targets, labels and contrast. Domain line coverage is 97.5%. Every push to <code>main</code> runs analysis, tests and a coverage gate, then builds and deploys to GitHub Pages.</p>
+        <p>Stack: Flutter, Dart 3, Riverpod, go_router, flutter_map with OpenStreetMap tiles, fl_chart.</p>
+      </div>
+    </section>
+
+    <section id="next">
+      <div class="prose">
+        <p class="num">15</p>
+        <h2>From demo to product</h2>
+        <p>Each piece of sample data has a real source, and each would arrive behind the interfaces that already exist:</p>
+        <table>
+          <thead><tr><th>In the demo</th><th>Real source</th></tr></thead>
+          <tbody>
+            <tr><td>Demographics, income, density</td><td>US Census Bureau American Community Survey API</td></tr>
+            <tr><td>Competitors and ratings</td><td>Google Places API (Nearby Search)</td></tr>
+            <tr><td>Crime index</td><td>City open-data portals, FBI Crime Data API</td></tr>
+            <tr><td>Zoning</td><td>Municipal zoning GIS layers</td></tr>
+            <tr><td>Rent and available space</td><td>Commercial listing feeds</td></tr>
+            <tr><td>Survival model</td><td>A model trained on business opening and closing history</td></tr>
+          </tbody>
+        </table>
+        <p>After that, the natural next steps are saved searches and shortlists, a shareable PDF site report built from the detail screen, and verdicts that can answer follow-up questions about a site.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap prose">
+      <p>Built by Mobina Tooranisama. <a href="./">Open the app</a> &middot; <a href="https://github.com/mobinatoorani/bizloc-demo">Source on GitHub</a></p>
+      <p>An unofficial demo made for a job interview with Bizloc. &ldquo;Bizloc&rdquo; belongs to its owners. All data shown is generated sample data.</p>
+    </div>
+  </footer>
+</body>
+</html>

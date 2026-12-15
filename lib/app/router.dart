@@ -24,8 +24,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) =>
-            ResultsScreen(criteria: homeCriteria(state)),
+        builder: (context, state) => ResultsScreen(
+          criteria: homeCriteria(state),
+          tour: state.uri.queryParameters['tour'] == '1',
+        ),
       ),
       // Old links: /results?city=... now lives at /?city=...
       GoRoute(

@@ -6,6 +6,7 @@ individual addresses on eight factors, then estimates how likely a new
 business there is to still be open after one, three and five years.
 
 [Live demo](https://mobinatoorani.github.io/bizloc-demo/) |
+[Walkthrough](https://mobinatoorani.github.io/bizloc-demo/walkthrough.html) |
 [Source](https://github.com/mobinatoorani/bizloc-demo) |
 Built by Mobina Tooranisama
 
@@ -17,6 +18,16 @@ generator without touching the UI or the scoring code; see
 [Swapping in real data](#swapping-in-real-data).
 
 ## A two-minute tour
+
+The app has a guided tour built in: press **Tour** above the recommended
+locations, or open it with the
+[tour already running](https://mobinatoorani.github.io/bizloc-demo/#/?tour=1).
+It dims the screen except for the part it explains, follows it as the list
+scrolls and the map flies, and adapts to phone and desktop layouts. The
+[walkthrough](https://mobinatoorani.github.io/bizloc-demo/walkthrough.html)
+goes through every feature with screenshots and the reasoning behind each.
+
+To look around on your own:
 
 1. Open the [live demo](https://mobinatoorani.github.io/bizloc-demo/). It
    opens straight onto a coffee shop search in Houston.
@@ -209,7 +220,7 @@ flutter test --coverage
 ./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-The suite has 120 unit and widget tests, and CI runs all of them before
+The suite has 125 unit and widget tests, and CI runs all of them before
 every deploy:
 
 - Domain: each factor's range and direction, weights summing to 1, the zoning
@@ -220,7 +231,7 @@ every deploy:
   compare and form state.
 - Widgets: the full flow from city to detail, the weight slider re-ordering
   the list, compare, loading, error and empty states, phone and desktop
-  layouts, dark mode, and accessibility checks for tap targets, labels and
+  layouts, the guided tour, dark mode, and accessibility checks for tap targets, labels and
   contrast.
 
 ## Notes

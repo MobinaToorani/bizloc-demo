@@ -21,6 +21,7 @@ import '../widgets/bizloc_map.dart';
 import '../widgets/brand.dart';
 import '../widgets/business_icons.dart';
 import '../widgets/filters_sheet.dart';
+import '../widgets/guided_tour.dart';
 import '../widgets/location_card.dart';
 import '../widgets/ranked_list.dart';
 import '../widgets/site_callout.dart';
@@ -35,9 +36,12 @@ import '../widgets/weight_sheet.dart';
 /// top and the map fills the rest. On phones the map is full screen, the
 /// search field floats over it, and the list is a draggable sheet.
 class ResultsScreen extends ConsumerStatefulWidget {
-  const ResultsScreen({super.key, required this.criteria});
+  const ResultsScreen({super.key, required this.criteria, this.tour = false});
 
   final SearchCriteria? criteria;
+
+  /// Start the guided tour once results load (the `?tour=1` link).
+  final bool tour;
 
   @override
   ConsumerState<ResultsScreen> createState() => _ResultsScreenState();
@@ -48,12 +52,156 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   static const panelWidth = kSidePanelWidth;
 
   final _listKey = GlobalKey<AnimatedRankedListState>();
+  final _shortcutsFocus = FocusNode(debugLabel: 'results');
   bool _showDensity = false;
+  bool _touring = false;
+  bool _autoTourDone = false;
 
   @override
   void initState() {
     super.initState();
     _syncForm();
+  }
+
+  @override
+  void dispose() {
+    _shortcutsFocus.dispose();
+    super.dispose();
+  }
+
+  void _startTour() {
+    ref.read(selectionProvider.notifier).clear();
+    setState(() => _touring = true);
+  }
+
+  void _endTour() {
+    if (!mounted) return;
+    setState(() => _touring = false);
+    _shortcutsFocus.requestFocus();
+  }
+
+  /// The tour's stops, top to bottom through the screen. [first] is the
+  /// site at the top of the list.
+  List<TourStep> _tourSteps({
+    required bool wide,
+    required ResultsData data,
+    required SearchCriteria criteria,
+    required ScoredLocation first,
+  }) {
+    final selection = ref.read(selectionProvider.notifier);
+    final business = data.business.name.toLowerCase();
+    final article = RegExp('^[aeiou]').hasMatch(business) ? 'an' : 'a';
+    final topInset = MediaQuery.paddingOf(context).top;
+    return [
+      TourStep(
+        title: 'A quick tour',
+        body:
+            'Bizloc scores every candidate site for a new business and '
+            'explains each score. This search is for $article $business in '
+            '${data.city.name}: ${UiFormat.number(criteria.requiredSqFt)} '
+            'sq ft, up to ${UiFormat.money(criteria.monthlyBudget)} a month. '
+            'All of the data is generated sample data.',
+      ),
+      TourStep(
+        target: const Key('edit-search'),
+        title: 'Your search',
+        body:
+            'Business type, city, space and budget. '
+            '${wide ? 'Click here, or press / anywhere,' : 'Tap here'} to run '
+            'a new analysis. Every screen has its own link, so any result '
+            'can be shared.',
+      ),
+      TourStep(
+        target: wide ? const Key('map-pane') : null,
+        area: wide
+            ? null
+            : (screen) => Rect.fromLTRB(
+                0,
+                topInset + 72,
+                screen.width,
+                screen.height * 0.5 - 4,
+              ),
+        title: 'Every site on the map',
+        body:
+            'Each pin is a candidate site with its score out of 100, colored '
+            'by band. Zoomed out, nearby sites merge into one marker that '
+            'shows the best score inside it and how many sites it holds.',
+      ),
+      const TourStep(
+        target: Key('map-controls'),
+        title: 'Legend and density',
+        body:
+            'The score bands at a glance. Density shades the map by '
+            'population, so you can see where the people are.',
+      ),
+      const TourStep(
+        target: Key('top-picks'),
+        title: 'Recommended locations',
+        body:
+            'The three best fits. Each one comes with a verdict: the factors '
+            'carrying its score and the one holding it back, in terms of your '
+            'own budget and space.',
+      ),
+      TourStep(
+        target: Key('location-card-${first.id}'),
+        title: 'Every site, ranked',
+        body:
+            'Each card has the score over a strip where every other site is a '
+            'tick, so you can see where it stands. Below it: the numbers '
+            'behind the score, and 3-year survival odds next to the '
+            "industry's typical rate.",
+      ),
+      if (wide)
+        TourStep(
+          target: const Key('site-callout'),
+          onEnter: () => selection.select(first.id, SelectionSource.list),
+          title: 'Find it on the map',
+          body:
+              'Clicking a card flies the map to the site and opens a summary. '
+              'The arrow keys (or j and k) step through the sites, and Esc '
+              'closes it.',
+        ),
+      TourStep(
+        target: const Key('sort-menu'),
+        onEnter: selection.clear,
+        title: 'Sort',
+        body:
+            'Reorder the list by 3-year survival, lowest rent or fewest '
+            'competitors. Cards keep their score rank, so you never lose '
+            'track of the best match.',
+      ),
+      const TourStep(
+        target: Key('open-weights'),
+        title: 'Your priorities',
+        body:
+            'Say what matters most: foot traffic, rent, safety and more. The '
+            'ranking re-sorts live as you drag, with no new search.',
+      ),
+      const TourStep(
+        target: Key('open-filters'),
+        title: 'Filters',
+        body: 'Hide sites below a minimum score or above a rent limit.',
+      ),
+      TourStep(
+        target: Key('compare-toggle-${first.id}'),
+        title: 'Compare',
+        body:
+            'Add two or three sites to compare them side by side: every '
+            'factor in one table, and a radar chart of their strengths.',
+      ),
+      TourStep(
+        title: 'The full picture',
+        body:
+            'Open any site for its score breakdown, an AI estimate of its odds '
+            'of surviving 1, 3 and 5 years, nearby competitors and their '
+            'ratings, rent against your budget, and zoning.',
+        actionLabel: 'Open the top pick',
+        onAction: () {
+          _endTour();
+          _openDetail(first);
+        },
+      ),
+    ];
   }
 
   @override
@@ -181,14 +329,23 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       onSelect: _selectFromList,
       onOpen: _openDetail,
       onToggleCompare: _toggleCompare,
+      onTour: _startTour,
       showDragHandle: !wide,
     );
 
     final header = _SearchHeader(data: data, criteria: criteria);
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    if (widget.tour && !_autoTourDone && data != null && listed.isNotEmpty) {
+      _autoTourDone = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startTour();
+      });
+    }
+
+    final scaffold = Scaffold(
       body: _Shortcuts(
+        focusNode: _shortcutsFocus,
         onSearch: () => context.push(AppRoutes.search),
         onClear: () => ref.read(selectionProvider.notifier).clear(),
         onStep: (delta) => _step(listed, selection?.id, delta),
@@ -212,7 +369,9 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     ),
                   ),
                   const VerticalDivider(width: 1),
-                  Expanded(child: map),
+                  Expanded(
+                    child: KeyedSubtree(key: const Key('map-pane'), child: map),
+                  ),
                 ],
               )
             : Stack(
@@ -267,6 +426,27 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       bottomNavigationBar: compareIds.isEmpty
           ? null
           : _CompareBar(criteria: criteria, ids: compareIds),
+    );
+
+    // The scaffold stays the first child either way, so starting or ending
+    // the tour keeps the map and list as they are.
+    return Stack(
+      children: [
+        scaffold,
+        if (_touring && data != null && listed.isNotEmpty)
+          Positioned.fill(
+            child: GuidedTour(
+              steps: _tourSteps(
+                wide: wide,
+                data: data,
+                criteria: criteria,
+                first: listed.first,
+              ),
+              root: context,
+              onClose: _endTour,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -454,20 +634,25 @@ class _MapPane extends StatelessWidget {
           // Bounded on both sides so the controls wrap on narrow screens
           // instead of running off the edge.
           right: 12,
-          child: Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              const ScoreLegend(),
-              MapPillToggle(
-                key: const Key('density-toggle'),
-                icon: Icons.blur_on,
-                label: 'Density',
-                selected: showDensity,
-                onChanged: (_) => onToggleDensity(),
-                tooltip: 'Show population density',
-              ),
-            ],
+          child: Align(
+            alignment: Alignment.topLeft,
+            // Sized to its content, so the tour's spotlight hugs it.
+            child: Wrap(
+              key: const Key('map-controls'),
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const ScoreLegend(),
+                MapPillToggle(
+                  key: const Key('density-toggle'),
+                  icon: Icons.blur_on,
+                  label: 'Density',
+                  selected: showDensity,
+                  onChanged: (_) => onToggleDensity(),
+                  tooltip: 'Show population density',
+                ),
+              ],
+            ),
           ),
         ),
         Positioned(
@@ -518,9 +703,11 @@ class _ResultsList extends ConsumerWidget {
     required this.onSelect,
     required this.onOpen,
     required this.onToggleCompare,
+    required this.onTour,
     required this.showDragHandle,
   });
 
+  final VoidCallback onTour;
   final SearchCriteria criteria;
   final ScrollController? controller;
   final String? selectedId;
@@ -566,7 +753,7 @@ class _ResultsList extends ConsumerWidget {
       final listed = ref.watch(listedResultsProvider(criteria)).value ?? shown;
       final hover = ref.read(hoverProvider.notifier);
       children = [
-        _Summary(data: data, shownCount: shown.length),
+        _Summary(data: data, shownCount: shown.length, onTour: onTour),
         const SizedBox(height: 16),
         if (shown.isEmpty)
           MessageView(
@@ -579,6 +766,7 @@ class _ResultsList extends ConsumerWidget {
           )
         else ...[
           TopPicksPanel(
+            key: const Key('top-picks'),
             picks: shown.take(3).toList(),
             cohort: cohort,
             criteria: criteria,
@@ -647,26 +835,57 @@ class _ResultsList extends ConsumerWidget {
 }
 
 class _Summary extends ConsumerWidget {
-  const _Summary({required this.data, required this.shownCount});
+  const _Summary({
+    required this.data,
+    required this.shownCount,
+    required this.onTour,
+  });
 
   final ResultsData data;
   final int shownCount;
+  final VoidCallback onTour;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final filtered = data.ranked.length - shownCount;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${data.ranked.length} sites scored in ${data.city.name}',
-          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        Row(
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    '${data.ranked.length} sites scored in ${data.city.name}',
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SampleDataBadge(compact: true),
+                ],
+              ),
+            ),
+            Tooltip(
+              message: 'A one-minute guided tour of the app',
+              child: TextButton.icon(
+                key: const Key('start-tour'),
+                onPressed: onTour,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.only(left: 8, right: 4),
+                  minimumSize: const Size(0, 48),
+                ),
+                icon: const Icon(Icons.play_circle_outline, size: 18),
+                label: const Text('Tour'),
+              ),
+            ),
+          ],
         ),
-        const SampleDataBadge(compact: true),
         if (filtered > 0)
           TextButton.icon(
             icon: const Icon(Icons.filter_alt_off, size: 18),
@@ -774,12 +993,14 @@ class _SortMenu extends ConsumerWidget {
 /// selection.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({
+    required this.focusNode,
     required this.onSearch,
     required this.onClear,
     required this.onStep,
     required this.child,
   });
 
+  final FocusNode focusNode;
   final VoidCallback onSearch;
   final VoidCallback onClear;
   final ValueChanged<int> onStep;
@@ -795,6 +1016,6 @@ class _Shortcuts extends StatelessWidget {
       const SingleActivator(LogicalKeyboardKey.keyJ): () => onStep(1),
       const SingleActivator(LogicalKeyboardKey.keyK): () => onStep(-1),
     },
-    child: Focus(autofocus: true, child: child),
+    child: Focus(focusNode: focusNode, autofocus: true, child: child),
   );
 }

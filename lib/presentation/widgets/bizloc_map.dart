@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../application/providers.dart';
+import '../../application/selection_notifier.dart';
 import '../../domain/entities/entities.dart';
 
 LatLng _ll(GeoPoint p) => LatLng(p.latitude, p.longitude);
@@ -111,6 +112,16 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
     final dark = Theme.of(context).brightness == Brightness.dark;
     final points = [for (final l in widget.locations) _ll(l.location.point)];
     final selected = _selected;
+    final hoveredId = ref.watch(hoverProvider);
+    // Markers paint in list order: put the hovered and selected pins last
+    // so they draw on top of their neighbours.
+    int lift(ScoredLocation l) => l.id == widget.selectedId
+        ? 2
+        : l.id == hoveredId
+        ? 1
+        : 0;
+    final ordered = [...widget.locations]
+      ..sort((a, b) => lift(a).compareTo(lift(b)));
 
     final MapOptions options;
     if (points.length >= 2) {
@@ -166,12 +177,12 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
             ),
           MarkerClusterLayerWidget(
             options: MarkerClusterLayerOptions(
-              maxClusterRadius: 30,
+              maxClusterRadius: 40,
               disableClusteringAtZoom: 13,
-              size: const Size(42, 42),
+              size: const Size(54, 42),
               padding: const EdgeInsets.all(60),
               markers: [
-                for (final l in widget.locations)
+                for (final l in ordered)
                   Marker(
                     key: ValueKey(l.id),
                     point: _ll(l.location.point),
@@ -183,6 +194,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
                     child: _ScorePin(
                       scored: l,
                       selected: l.id == widget.selectedId,
+                      hovered: l.id == hoveredId,
                     ),
                   ),
               ],
@@ -280,10 +292,18 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
 /// Score pin: the number on a small plate in the score color, with a tail
 /// that points at the address.
 class _ScorePin extends StatelessWidget {
-  const _ScorePin({required this.scored, required this.selected});
+  const _ScorePin({
+    required this.scored,
+    required this.selected,
+    this.hovered = false,
+  });
 
   final ScoredLocation scored;
   final bool selected;
+
+  /// Its card is under the mouse: the pin lifts, growing from the tail's
+  /// tip so it keeps pointing at the same address.
+  final bool hovered;
 
   static const _tail = 6.0;
 
@@ -302,37 +322,55 @@ class _ScorePin extends StatelessWidget {
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: edge, width: selected ? 2.5 : 1.5),
-                ),
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: Text(
-                      '${scored.overall.round()}',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: selected ? 17 : 15,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+        child: AnimatedScale(
+          scale: hovered && !selected ? 1.18 : 1,
+          alignment: Alignment.bottomCenter,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(
+                      color: edge,
+                      width: selected ? 2.5 : 1.5,
+                    ),
+                    boxShadow: hovered || selected
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x40000000),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: FittedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Text(
+                        '${scored.overall.round()}',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: selected ? 17 : 15,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            CustomPaint(
-              size: const Size(12, _tail),
-              painter: _TailPainter(color: color, edge: edge),
-            ),
-          ],
+              CustomPaint(
+                size: const Size(12, _tail),
+                painter: _TailPainter(color: color, edge: edge),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -397,6 +435,9 @@ class _CompetitorPin extends StatelessWidget {
   }
 }
 
+/// A group of nearby sites, drawn as a score plate with a count badge: the
+/// plate shows the best score in the group, the badge how many sites it
+/// holds. Tapping zooms in.
 class _ClusterBubble extends StatelessWidget {
   const _ClusterBubble({required this.count, required this.bestScore});
 
@@ -406,31 +447,76 @@ class _ClusterBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final color = BizlocColors.forScore(bestScore);
+    Widget plate({required Color fill, Widget? child}) => Container(
+      width: 44,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: Colors.white, width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 3,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: child,
+    );
     return Semantics(
       label:
           '$count locations, best score ${bestScore.round()}, '
           'tap to zoom in',
       excludeSemantics: true,
-      child: Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLowest,
-          shape: BoxShape.circle,
-          border: Border.all(color: BizlocColors.forScore(bestScore), width: 2),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F000000),
-              blurRadius: 3,
-              offset: Offset(0, 1),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.zoomIn,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 6,
+              top: 10,
+              child: plate(
+                fill: color,
+                child: Text(
+                  '${bestScore.round()}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: 0,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 20),
+                height: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.inverseSurface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    color: scheme.onInverseSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                    height: 1,
+                  ),
+                ),
+              ),
             ),
           ],
-        ),
-        child: Text(
-          '$count',
-          style: TextStyle(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
         ),
       ),
     );

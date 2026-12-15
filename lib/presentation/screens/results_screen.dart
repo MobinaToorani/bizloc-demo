@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../application/filters_notifier.dart';
 import '../../application/results_notifier.dart';
 import '../../application/search_form_notifier.dart';
 import '../../application/selection_notifier.dart';
+import '../../application/sort_notifier.dart';
 import '../../application/weights_notifier.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
@@ -21,6 +23,7 @@ import '../widgets/business_icons.dart';
 import '../widgets/filters_sheet.dart';
 import '../widgets/location_card.dart';
 import '../widgets/ranked_list.dart';
+import '../widgets/site_callout.dart';
 import '../widgets/state_views.dart';
 import '../widgets/theme_toggle.dart';
 import '../widgets/top_picks_panel.dart';
@@ -84,6 +87,21 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     );
   }
 
+  /// Moves the selection [delta] places through the list as shown: the
+  /// map flies to the site and the list scrolls to its card.
+  void _step(List<ScoredLocation> listed, String? currentId, int delta) {
+    if (listed.isEmpty) return;
+    final current = listed.indexWhere((s) => s.id == currentId);
+    final next = current < 0
+        ? (delta > 0 ? 0 : listed.length - 1)
+        : (current + delta).clamp(0, listed.length - 1);
+    final id = listed[next].id;
+    ref.read(selectionProvider.notifier).select(id, SelectionSource.list);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _listKey.currentState?.reveal(id),
+    );
+  }
+
   void _toggleCompare(String id) {
     final ok = ref.read(compareProvider.notifier).toggle(id);
     if (!ok) {
@@ -120,8 +138,26 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final selection = ref.watch(selectionProvider);
     final compareIds = ref.watch(compareProvider);
     final topInset = MediaQuery.paddingOf(context).top;
+    final listed = ref.watch(listedResultsProvider(criteria)).value ?? const [];
+    ScoredLocation? selected;
+    for (final s in visible.value ?? const <ScoredLocation>[]) {
+      if (s.id == selection?.id) selected = s;
+    }
 
     final map = _MapPane(
+      callout: !wide || selected == null || data == null
+          ? null
+          : SiteCallout(
+              key: ValueKey(selected.id),
+              scored: selected,
+              rank: data.rankOf(selected.id),
+              cohort: [for (final s in data.ranked) s.overall],
+              criteria: criteria,
+              inCompare: compareIds.contains(selected.id),
+              onOpen: () => _openDetail(selected!),
+              onToggleCompare: () => _toggleCompare(selected!.id),
+              onClose: () => ref.read(selectionProvider.notifier).clear(),
+            ),
       fitPadding: wide
           ? const EdgeInsets.fromLTRB(56, 72, 56, 56)
           : EdgeInsets.fromLTRB(32, topInset + 132, 32, size.height * 0.5),
@@ -152,77 +188,82 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      body: wide
-          ? Row(
-              children: [
-                SizedBox(
-                  width: panelWidth,
-                  child: SafeArea(
-                    right: false,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                          child: header,
-                        ),
-                        const Divider(height: 1),
-                        Expanded(child: list(null)),
-                      ],
+      body: _Shortcuts(
+        onSearch: () => context.push(AppRoutes.search),
+        onClear: () => ref.read(selectionProvider.notifier).clear(),
+        onStep: (delta) => _step(listed, selection?.id, delta),
+        child: wide
+            ? Row(
+                children: [
+                  SizedBox(
+                    width: panelWidth,
+                    child: SafeArea(
+                      right: false,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                            child: header,
+                          ),
+                          const Divider(height: 1),
+                          Expanded(child: list(null)),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(child: map),
-              ],
-            )
-          : Stack(
-              children: [
-                Positioned.fill(child: map),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                      child: Material(
-                        color: scheme.surfaceContainerLowest,
-                        elevation: 1,
-                        shadowColor: Colors.black26,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            BizlocRadius.sheet,
+                  const VerticalDivider(width: 1),
+                  Expanded(child: map),
+                ],
+              )
+            : Stack(
+                children: [
+                  Positioned.fill(child: map),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                        child: Material(
+                          color: scheme.surfaceContainerLowest,
+                          elevation: 1,
+                          shadowColor: Colors.black26,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              BizlocRadius.sheet,
+                            ),
+                            side: BorderSide(color: scheme.outlineVariant),
                           ),
-                          side: BorderSide(color: scheme.outlineVariant),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 4, 0, 4),
-                          child: header,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 4, 0, 4),
+                            child: header,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                DraggableScrollableSheet(
-                  initialChildSize: 0.5,
-                  minChildSize: 0.16,
-                  maxChildSize: 0.92,
-                  snap: true,
-                  snapSizes: const [0.16, 0.5, 0.92],
-                  builder: (context, controller) => Material(
-                    elevation: 1,
-                    shadowColor: Colors.black26,
-                    color: scheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(BizlocRadius.sheet),
+                  DraggableScrollableSheet(
+                    initialChildSize: 0.5,
+                    minChildSize: 0.16,
+                    maxChildSize: 0.92,
+                    snap: true,
+                    snapSizes: const [0.16, 0.5, 0.92],
+                    builder: (context, controller) => Material(
+                      elevation: 1,
+                      shadowColor: Colors.black26,
+                      color: scheme.surface,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(BizlocRadius.sheet),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: list(controller),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: list(controller),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
       bottomNavigationBar: compareIds.isEmpty
           ? null
           : _CompareBar(criteria: criteria, ids: compareIds),
@@ -373,8 +414,11 @@ class _MapPane extends StatelessWidget {
     required this.onSelect,
     required this.loading,
     required this.overlayTop,
+    this.callout,
   });
 
+  /// Floating card for the selected site (wide screens only).
+  final Widget? callout;
   final double overlayTop;
   final List<ScoredLocation> locations;
   final GeoPoint fallbackCenter;
@@ -424,6 +468,32 @@ class _MapPane extends StatelessWidget {
                 tooltip: 'Show population density',
               ),
             ],
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 28,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, 0.08),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: callout ?? const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
         if (loading)
@@ -493,6 +563,8 @@ class _ResultsList extends ConsumerWidget {
       final data = results.requireValue;
       final shown = visible.value ?? const <ScoredLocation>[];
       final cohort = [for (final s in data.ranked) s.overall];
+      final listed = ref.watch(listedResultsProvider(criteria)).value ?? shown;
+      final hover = ref.read(hoverProvider.notifier);
       children = [
         _Summary(data: data, shownCount: shown.length),
         const SizedBox(height: 16),
@@ -509,31 +581,43 @@ class _ResultsList extends ConsumerWidget {
           TopPicksPanel(
             picks: shown.take(3).toList(),
             cohort: cohort,
+            criteria: criteria,
             onOpen: onOpen,
             onSelect: onSelect,
           ),
           const SizedBox(height: 28),
-          Semantics(
-            header: true,
-            child: Text(
-              'All locations (${shown.length})',
-              style: text.titleMedium,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'All locations (${shown.length})',
+                    style: text.titleMedium,
+                  ),
+                ),
+              ),
+              const _SortMenu(),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           AnimatedRankedList(
             key: listKey,
-            items: shown,
-            itemBuilder: (context, s, rank) => LocationCard(
-              key: Key('location-card-${s.id}'),
-              scored: s,
-              rank: data.rankOf(s.id),
-              cohort: cohort,
-              selected: s.id == selectedId,
-              inCompare: compareIds.contains(s.id),
-              onTap: () => onSelect(s),
-              onOpen: () => onOpen(s),
-              onToggleCompare: () => onToggleCompare(s.id),
+            items: listed,
+            itemBuilder: (context, s, rank) => MouseRegion(
+              onEnter: (_) => hover.enter(s.id),
+              onExit: (_) => hover.exit(s.id),
+              child: LocationCard(
+                key: Key('location-card-${s.id}'),
+                scored: s,
+                rank: data.rankOf(s.id),
+                cohort: cohort,
+                selected: s.id == selectedId,
+                inCompare: compareIds.contains(s.id),
+                onTap: () => onSelect(s),
+                onOpen: () => onOpen(s),
+                onToggleCompare: () => onToggleCompare(s.id),
+              ),
             ),
           ),
         ],
@@ -640,4 +724,77 @@ class _CompareBar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// "Sort: Best match" menu above the full list.
+class _SortMenu extends ConsumerWidget {
+  const _SortMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final order = ref.watch(sortProvider);
+    final scheme = Theme.of(context).colorScheme;
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      menuChildren: [
+        for (final o in SortOrder.values)
+          MenuItemButton(
+            key: Key('sort-${o.name}'),
+            leadingIcon: Icon(
+              Icons.check,
+              size: 18,
+              color: o == order ? scheme.primary : Colors.transparent,
+            ),
+            onPressed: () => ref.read(sortProvider.notifier).set(o),
+            child: Text(o.label),
+          ),
+      ],
+      builder: (context, controller, _) => TextButton.icon(
+        key: const Key('sort-menu'),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.onSurfaceVariant,
+          padding: const EdgeInsets.only(left: 12, right: 4),
+          minimumSize: const Size(0, 48),
+        ),
+        iconAlignment: IconAlignment.end,
+        icon: const Icon(Icons.expand_more, size: 18),
+        label: Text(
+          order == SortOrder.bestMatch ? 'Sort' : order.label,
+          style: const TextStyle(fontWeight: FontWeight.w500),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keyboard shortcuts for the home screen: "/" starts a new analysis, the
+/// arrow keys (or j and k) step through the sites, Escape clears the
+/// selection.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({
+    required this.onSearch,
+    required this.onClear,
+    required this.onStep,
+    required this.child,
+  });
+
+  final VoidCallback onSearch;
+  final VoidCallback onClear;
+  final ValueChanged<int> onStep;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.slash): onSearch,
+      const SingleActivator(LogicalKeyboardKey.escape): onClear,
+      const SingleActivator(LogicalKeyboardKey.arrowDown): () => onStep(1),
+      const SingleActivator(LogicalKeyboardKey.arrowUp): () => onStep(-1),
+      const SingleActivator(LogicalKeyboardKey.keyJ): () => onStep(1),
+      const SingleActivator(LogicalKeyboardKey.keyK): () => onStep(-1),
+    },
+    child: Focus(autofocus: true, child: child),
+  );
 }

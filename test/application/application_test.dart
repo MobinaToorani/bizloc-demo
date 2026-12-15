@@ -230,6 +230,17 @@ void main() {
     });
   });
 
+  test('hover is cleared only by the card that set it', () {
+    final container = ProviderContainer.test();
+    final hover = container.read(hoverProvider.notifier);
+    hover.enter('a');
+    hover.enter('b');
+    hover.exit('a');
+    expect(container.read(hoverProvider), 'b');
+    hover.exit('b');
+    expect(container.read(hoverProvider), isNull);
+  });
+
   test('selection and theme mode notifiers', () {
     final container = ProviderContainer.test();
     container.read(selectionProvider.notifier).select('a', SelectionSource.map);

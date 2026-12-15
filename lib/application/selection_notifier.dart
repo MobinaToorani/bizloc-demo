@@ -27,3 +27,22 @@ class SelectionNotifier extends Notifier<Selection?> {
 final selectionProvider = NotifierProvider<SelectionNotifier, Selection?>(
   SelectionNotifier.new,
 );
+
+/// The location under the mouse in the list, so its pin can light up on
+/// the map. Always null on touch screens.
+class HoverNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void enter(String id) => state = id;
+
+  /// Clears the hover only if [id] still owns it, so leaving one card
+  /// after entering the next does not wipe the new hover.
+  void exit(String id) {
+    if (state == id) state = null;
+  }
+}
+
+final hoverProvider = NotifierProvider<HoverNotifier, String?>(
+  HoverNotifier.new,
+);

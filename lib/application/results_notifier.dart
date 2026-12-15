@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/entities/entities.dart';
 import 'filters_notifier.dart';
 import 'providers.dart';
+import 'sort_notifier.dart';
 import 'weights_notifier.dart';
 
 /// Ranked results for one search.
@@ -114,4 +115,20 @@ final visibleResultsProvider =
       return ref
           .watch(resultsProvider(criteria))
           .whenData((data) => data.ranked.where(filters.accepts).toList());
+    });
+
+/// The filtered results in the order the user picked for the list.
+final listedResultsProvider =
+    Provider.family<AsyncValue<List<ScoredLocation>>, SearchCriteria>((
+      ref,
+      criteria,
+    ) {
+      final order = ref.watch(sortProvider);
+      return ref
+          .watch(visibleResultsProvider(criteria))
+          .whenData(
+            (list) => order == SortOrder.bestMatch
+                ? list
+                : ([...list]..sort(order.compare)),
+          );
     });

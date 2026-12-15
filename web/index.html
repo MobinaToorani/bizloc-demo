@@ -12,7 +12,8 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Bizloc demo: score and compare potential business locations by demographics, competition, income, rent, zoning and estimated survival rates. Sample data.">
-  <meta name="theme-color" content="#FAFAF8">
+  <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181B" media="(prefers-color-scheme: dark)">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -24,35 +25,136 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    /* Splash shown while Flutter downloads; removed on first frame. */
-    html, body { margin: 0; height: 100%; background: #FAFAF8; }
-    #splash {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 16px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #23272E;
+    /*
+      Splash shown while Flutter downloads. It draws the app's own layout
+      (side panel and map on wide screens, floating search bar and sheet on
+      phones) so the first paint already looks like the app; it fades out
+      on Flutter's first frame. Colors match lib/app/theme.dart.
+    */
+    :root {
+      --paper: #F8F9FA; --card: #FFFFFF; --line: #DDE1E6;
+      --bone: #E6E9ED; --map: #ECEEF1; --accent: #2F5A85;
     }
-    #splash .brand { font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #16181B; --card: #111315; --line: #2F3338;
+        --bone: #25292D; --map: #1E2023; --accent: #A3BEDC;
+      }
+    }
+    html, body { margin: 0; height: 100%; background: var(--paper); }
+    #splash {
+      position: fixed; inset: 0; display: flex; overflow: hidden;
+      transition: opacity 180ms ease-out;
+    }
+    #splash.done { opacity: 0; }
+    #splash .panel {
+      width: 440px; flex: none; display: flex; flex-direction: column;
+      background: var(--paper); border-right: 1px solid var(--line);
+    }
+    #splash .head {
+      height: 72px; box-sizing: border-box; padding: 0 16px;
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    #splash .list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    #splash .map { flex: 1; position: relative; background: var(--map); }
+    #splash .pills { position: absolute; top: 18px; left: 12px; display: flex; gap: 8px; }
+    #splash .pill {
+      height: 36px; border-radius: 8px; background: var(--card);
+      border: 1px solid var(--line);
+    }
+    #splash .b { background: var(--bone); border-radius: 6px; }
+    #splash .dot { border-radius: 50%; }
+    #splash .card {
+      height: 178px; box-sizing: border-box; padding: 16px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #splash .row { display: flex; align-items: center; gap: 14px; }
+    #splash .col { display: flex; flex-direction: column; gap: 8px; }
     #splash .bar {
-      width: 120px; height: 2px; border-radius: 1px; overflow: hidden;
-      background: #E3E1DC;
+      position: absolute; left: 0; right: 0; top: 0; height: 2px; overflow: hidden;
     }
     #splash .bar::after {
-      content: ""; display: block; width: 40%; height: 100%;
-      background: #3F6B66; animation: slide 1.1s ease-in-out infinite;
+      content: ""; display: block; width: 30%; height: 100%;
+      background: var(--accent); animation: slide 1.2s ease-in-out infinite;
     }
-    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    #splash .pulse { animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .bar::after, #splash .pulse { animation: none; }
+    }
+    /* Phones: full-screen map, floating search bar, sheet from halfway. */
+    @media (max-width: 899px) {
+      #splash { display: block; }
+      #splash .map { position: absolute; inset: 0; z-index: 0; }
+      #splash .pills { top: 92px; }
+      #splash .panel {
+        position: absolute; left: 0; right: 0; top: 50%; bottom: 0; width: auto;
+        z-index: 1; border-right: 0; border-radius: 16px 16px 0 0;
+        box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.12);
+      }
+      #splash .head {
+        position: fixed; z-index: 2; top: 10px; left: 12px; right: 12px; height: 64px;
+        border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+      }
+    }
   </style>
 </head>
 <body>
-  <div id="splash" aria-label="Loading Bizloc demo">
-    <div class="brand">bizloc</div>
-    <div class="bar"></div>
+  <div id="splash" role="progressbar" aria-label="Loading Bizloc demo">
+    <div class="panel">
+      <div class="head">
+        <div class="b" style="width:24px;height:24px"></div>
+        <div class="col" style="flex:1;gap:6px">
+          <div class="b" style="width:180px;height:13px"></div>
+          <div class="b" style="width:140px;height:10px"></div>
+        </div>
+        <div class="b dot" style="width:24px;height:24px"></div>
+        <div class="b dot" style="width:24px;height:24px"></div>
+      </div>
+      <div class="list pulse">
+        <div class="b" style="width:170px;height:12px"></div>
+        <div class="b" style="width:230px;height:20px;margin-top:10px"></div>
+        <div class="card">
+          <div class="row">
+            <div class="b dot" style="width:48px;height:48px"></div>
+            <div class="col" style="flex:1">
+              <div class="b" style="width:130px;height:14px"></div>
+              <div class="b" style="width:180px;height:10px"></div>
+            </div>
+          </div>
+          <div class="b" style="height:10px;margin-top:14px"></div>
+          <div class="b" style="width:70%;height:10px"></div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div class="b dot" style="width:48px;height:48px"></div>
+            <div class="col" style="flex:1">
+              <div class="b" style="width:110px;height:14px"></div>
+              <div class="b" style="width:160px;height:10px"></div>
+            </div>
+          </div>
+          <div class="b" style="height:10px;margin-top:14px"></div>
+          <div class="b" style="width:60%;height:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="map">
+      <div class="bar"></div>
+      <div class="pills">
+        <div class="pill" style="width:200px"></div>
+        <div class="pill" style="width:92px"></div>
+      </div>
+    </div>
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var el = document.getElementById('splash');
-      if (el) el.remove();
+      if (!el) return;
+      el.className = 'done';
+      setTimeout(function () { el.remove(); }, 200);
     });
   </script>
   <script src="flutter_bootstrap.js" async></script>

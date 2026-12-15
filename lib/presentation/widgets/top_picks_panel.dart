@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/entities.dart';
 import '../format.dart';
+import 'brand.dart';
 import 'score_mark.dart';
+import 'verdict.dart';
 
 /// "Recommended locations": the top three picks above the ranked list.
 class TopPicksPanel extends StatelessWidget {
@@ -11,6 +13,7 @@ class TopPicksPanel extends StatelessWidget {
     super.key,
     required this.picks,
     this.cohort = const [],
+    required this.criteria,
     required this.onOpen,
     required this.onSelect,
   });
@@ -19,6 +22,9 @@ class TopPicksPanel extends StatelessWidget {
 
   /// Scores of every site in the search, for the strip under each score.
   final List<double> cohort;
+
+  /// The search, so verdicts can quote the user's budget and space.
+  final SearchCriteria criteria;
   final ValueChanged<ScoredLocation> onOpen;
   final ValueChanged<ScoredLocation> onSelect;
 
@@ -53,6 +59,7 @@ class TopPicksPanel extends StatelessWidget {
                 _PickRow(
                   scored: picks[i],
                   cohort: cohort,
+                  criteria: criteria,
                   place: i + 1,
                   onTap: () => onSelect(picks[i]),
                   onOpen: () => onOpen(picks[i]),
@@ -71,6 +78,7 @@ class _PickRow extends StatelessWidget {
     required this.scored,
     required this.place,
     required this.cohort,
+    required this.criteria,
     required this.onTap,
     required this.onOpen,
   });
@@ -78,6 +86,7 @@ class _PickRow extends StatelessWidget {
   final ScoredLocation scored;
   final int place;
   final List<double> cohort;
+  final SearchCriteria criteria;
   final VoidCallback onTap;
   final VoidCallback onOpen;
 
@@ -85,24 +94,24 @@ class _PickRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final driver = scored.survival.drivers.isEmpty
-        ? null
-        : scored.survival.drivers.first;
+    final verdict = verdictFor(scored, criteria);
     final survival = UiFormat.percent(scored.survival.threeYear);
     return Semantics(
       button: true,
       label:
           'Pick $place: ${scored.location.neighborhood}, '
           '${scored.location.address}. Score ${scored.overall.round()}. '
-          '3-year survival $survival.',
+          '3-year survival $survival. '
+          '${verdict.headline}. ${verdict.summary}',
       excludeSemantics: true,
       child: InkWell(
         key: Key('top-pick-$place'),
         onTap: onOpen,
         onLongPress: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: 28,
@@ -126,21 +135,24 @@ class _PickRow extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      scored.location.address,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: scored.location.address),
+                          separatorDot(context),
+                          TextSpan(text: '$survival survive 3 yrs'),
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      driver == null
-                          ? '$survival 3-yr survival'
-                          : '${driver.summary}, $survival 3-yr survival',
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                    const SizedBox(height: 8),
+                    VerdictText(
+                      verdict: verdict,
+                      style: text.bodySmall?.copyWith(height: 1.4),
                     ),
                   ],
                 ),

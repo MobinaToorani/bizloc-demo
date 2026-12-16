@@ -164,6 +164,12 @@ model could replace it without touching the screens.
 - The web build is compiled to WebAssembly (with a JavaScript fallback for
   older browsers), and only the four font weights in use are bundled.
 
+Measured, not assumed: moving a priority slider re-scores and re-ranks all
+59 sites in 0.53 ms (median; 1.03 ms p95) on a laptop, about 3% of a
+60 Hz frame. CI fails a pull request if that p95 passes 5 ms. A second,
+on-device benchmark records frame times while scrolling the list and
+dragging a slider. See [benchmark/README.md](benchmark/README.md).
+
 ## Architecture
 
 ```
@@ -243,6 +249,11 @@ every deploy:
 Each push to `main` runs analysis and tests, builds the web app with
 `--base-href /bizloc-demo/` and publishes it to GitHub Pages
 (`.github/workflows/deploy.yml`).
+
+Every pull request also builds the Android release bundle and an unsigned
+iOS release build, and runs the scoring benchmark
+(`.github/workflows/mobile.yml`), so a native build break shows up on the
+pull request instead of on release day.
 
 For a custom domain, put it in `web/CNAME`, point a CNAME record at
 `mobinatoorani.github.io`, set Settings > Pages > Source to GitHub Actions,

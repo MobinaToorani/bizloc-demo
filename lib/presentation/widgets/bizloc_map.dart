@@ -158,7 +158,7 @@ class _BizlocMapState extends ConsumerState<BizlocMap>
           if (tiles)
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.bizloc.bizloc_demo',
+              userAgentPackageName: 'com.mobinatoorani.bizlocdemo',
               maxNativeZoom: 19,
               tileBuilder: dark ? _darkTiles : _lightTiles,
             ),

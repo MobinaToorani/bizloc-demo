@@ -1,0 +1,91 @@
+# Builds the iOS and Android release apps on every pull request, so a
+# native build break (a manifest, Gradle or CocoaPods problem) is caught
+# before release day rather than on it. Also runs the scoring benchmark
+# against its budget.
+name: Mobile builds
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android release bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Signed with the debug key (see android/app/build.gradle.kts); a store
+      # upload would add the upload key from repository secrets.
+      - name: Build app bundle
+        run: flutter build appbundle --release --analyze-size --target-platform android-arm64
+
+      - name: Report size
+        run: |
+          ls -l build/app/outputs/bundle/release/app-release.aab
+          echo "### Android release bundle" >> "$GITHUB_STEP_SUMMARY"
+          du -h build/app/outputs/bundle/release/app-release.aab | cut -f1 >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-size-analysis
+          path: ~/.flutter-devtools/*.json
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS release build (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build iOS app
+        run: flutter build ios --release --no-codesign
+
+      - name: Report size
+        run: |
+          echo "### iOS Runner.app (unsigned)" >> "$GITHUB_STEP_SUMMARY"
+          du -sh build/ios/iphoneos/Runner.app | cut -f1 >> "$GITHUB_STEP_SUMMARY"
+
+  benchmark:
+    name: Scoring benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Run benchmark against its budget
+        run: dart run benchmark/scoring_benchmark.dart --budget-ms 5 | tee -a "$GITHUB_STEP_SUMMARY"

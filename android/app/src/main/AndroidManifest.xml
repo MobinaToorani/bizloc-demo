@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Map tiles come from OpenStreetMap, so release builds need network
+         access too (the debug and profile manifests only cover development). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Bizloc Demo"
         android:name="${applicationName}"

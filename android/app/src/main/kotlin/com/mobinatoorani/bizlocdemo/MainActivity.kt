@@ -1,4 +1,4 @@
-package com.bizloc.bizloc_demo
+package com.mobinatoorani.bizlocdemo
 
 import io.flutter.embedding.android.FlutterActivity
 

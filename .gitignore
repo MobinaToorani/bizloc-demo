@@ -54,3 +54,9 @@ coverage/
 
 # Local browser automation output
 .playwright-mcp/
+
+# Signing keys. These belong in the build service's secret store.
+*.p8
+*.p12
+*.mobileprovision
+ios_distribution_private_key*

@@ -1,0 +1,98 @@
+# Builds the iPhone app on a rented cloud Mac (Codemagic), so a release can be
+# made from Windows. Both workflows are started by hand in Codemagic; neither
+# has a trigger, so a push never uploads anything.
+#
+#   ios-check       Unsigned build. Needs no Apple account.
+#   ios-testflight  Signs the app and uploads it to App Store Connect, where it
+#                   appears in TestFlight. It never submits to App Review: that
+#                   stays a deliberate click in App Store Connect.
+#
+# To reuse this for another Flutter app, change BUNDLE_ID and
+# APP_STORE_APPLE_ID, and add a `pod install` step if it has an ios/Podfile.
+
+definitions:
+  scripts:
+    - &get_packages
+      name: Get packages
+      script: flutter pub get
+
+    # Stops here on any warning or failing test, before minutes are spent on
+    # the build.
+    - &verify
+      name: Analyze and test
+      script: |
+        set -e
+        flutter analyze
+        flutter test
+
+workflows:
+  ios-check:
+    name: iOS check (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - *get_packages
+      - *verify
+      - name: Build without signing
+        script: flutter build ios --release --no-codesign
+
+  ios-testflight:
+    name: iOS TestFlight upload
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      # Apple rejects uploads built with anything older than Xcode 26.
+      xcode: latest
+      # Secrets, stored in Codemagic and never in this repository:
+      #   APP_STORE_CONNECT_ISSUER_ID       from the App Store Connect API page
+      #   APP_STORE_CONNECT_KEY_IDENTIFIER  from the App Store Connect API page
+      #   APP_STORE_CONNECT_PRIVATE_KEY     contents of the .p8 key file
+      #   CERTIFICATE_PRIVATE_KEY           RSA key made with ssh-keygen
+      groups:
+        - app_store_credentials
+      vars:
+        BUNDLE_ID: com.mobinatoorani.bizlocdemo
+        # The number under App Information > Apple ID in App Store Connect.
+        # Replace it once the app record exists.
+        APP_STORE_APPLE_ID: "0000000000"
+    scripts:
+      - *get_packages
+      - *verify
+      # Finds the distribution certificate and App Store profile, or creates
+      # them. This replaces the signing steps Xcode does on a Mac.
+      - name: Set up signing
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+      # The version (1.0.0) comes from pubspec.yaml. The build number is one
+      # more than the highest ever uploaded, because Apple refuses a reused
+      # one. With no earlier upload the lookup prints nothing, giving build 1.
+      # If the lookup itself fails, `set -e` stops the build.
+      - name: Build signed app
+        script: |
+          set -e
+          LATEST=$(app-store-connect get-latest-testflight-build-number \
+            "$APP_STORE_APPLE_ID" --all-versions)
+          flutter build ipa --release \
+            --build-number=$(( ${LATEST:-0} + 1 )) \
+            --export-options-plist="$HOME/export_options.plist"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        # Both off: internal testers get the build without them.
+        submit_to_testflight: false
+        submit_to_app_store: false

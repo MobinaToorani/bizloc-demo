@@ -219,7 +219,7 @@ flutter test --coverage
 ./tool/check_coverage.sh       # fails below 80% line coverage in lib/domain
 ```
 
-The suite has 125 unit and widget tests, and CI runs all of them before
+The suite has 129 unit and widget tests, and CI runs all of them before
 every deploy:
 
 - Domain: each factor's range and direction, weights summing to 1, the zoning
@@ -232,6 +232,7 @@ every deploy:
   the list, compare, loading, error and empty states, phone and desktop
   layouts, the guided tour, dark mode, and accessibility checks for tap targets, labels and
   contrast.
+- Release: the iPhone signing ID, version source and upload settings agree.
 
 ## Notes
 
@@ -254,6 +255,20 @@ Every pull request also builds the Android release bundle and an unsigned
 iOS release build, and runs the scoring benchmark
 (`.github/workflows/mobile.yml`), so a native build break shows up on the
 pull request instead of on release day.
+
+### iPhone builds without a Mac
+
+`codemagic.yaml` builds the iPhone app on a cloud Mac. Both workflows are
+started by hand:
+
+- `ios-check` makes an unsigned build and needs no Apple account.
+- `ios-testflight` signs the app, picks the next build number and uploads to
+  TestFlight. It needs an Apple Developer account, the app's numeric Apple ID
+  in `APP_STORE_APPLE_ID`, and the four secrets listed in the file.
+
+Submitting to App Review is left as a manual step in App Store Connect.
+
+### Custom domain
 
 For a custom domain, put it in `web/CNAME`, point a CNAME record at
 `mobinatoorani.github.io`, set Settings > Pages > Source to GitHub Actions,
